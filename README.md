@@ -10,6 +10,6 @@ favoritos no Firebase Firestore, português e inglês, portrait e landscape.
 - Chave da GNews: copiar `config/api_keys.example.json` para `config/api_keys.json` (fica fora do git) e correr com
   `flutter run --dart-define-from-file=config/api_keys.json`.
 - Plano, quadro e decisões: `docs/orquestracao/`.
-- Setup do ambiente (Claude Code, plugins): `docs/SETUP.md` (no próximo push).
+- Setup do ambiente (Claude Code, plugins): `docs/SETUP.md`.
 
 As instruções finais de execução para a entrega entram neste ficheiro na F10.
