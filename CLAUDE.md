@@ -12,6 +12,8 @@
 - Diretor = plan mode (modelo `opusplan` → Opus): discute, planeia e replaneia; o utilizador aprova o plano.
 - Orquestrador = a sessão fora do plan mode (Sonnet): `/fase Fn` delega ao agente `implementador`, uma tarefa de cada vez.
 - `implementador`: faz uma tarefa, corre `flutter analyze` e `flutter test`, devolve resumo. Nunca faz commits.
+- `tester`: no `/checkpoint`, escreve 5–10 testes novos só em `test/` e o relatório
+  `docs/relatorio/testes/Fn.md`. Nunca mexe em `lib/`.
 - `commits`: só no `/checkpoint`, com a lista de commits aprovada pelo utilizador.
 - Revisor: `/code-review` no `/checkpoint` (só relata; sem `--fix`).
 
@@ -66,6 +68,8 @@
 - Dependências injetadas: `http.Client` (`MockClient` de `package:http/testing.dart`) e armazenamento em memória;
   sem pacotes de mocks.
 - Sem testes de integração automáticos; no fim de cada fase o humano faz uma checklist ao vivo.
+- No `/checkpoint`, o `tester` acrescenta 5–10 testes por fase e escreve o relatório segundo
+  `docs/orquestracao/RELATORIO-TESTES.md`.
 
 ## 8. Superpowers e Ponytail
 - Estas instruções têm precedência sobre as skills dos plugins.

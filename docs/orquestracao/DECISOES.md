@@ -122,3 +122,9 @@ com número seguinte, depois de confirmadas no plan mode.
   muda — verificado que o `modelSettings` do Opus não chega à sessão `opusplan` (fica `medium` também em plan mode)
   e a documentação não prevê esforço próprio para o plan mode; um `effortLevel` global subiria também o Sonnet
   (emenda D54).
+- **D72** Agente `tester` (Sonnet, medium) no `/checkpoint`: 5–10 testes novos por fase, a partir do cartão e dos
+  requisitos, só em `test/`; anomalias decididas pelo utilizador — confirmação independente sem mudar o TDD da fase
+  (complementa D70).
+- **D73** Relatório de testes por fase em `docs/relatorio/testes/Fn.md`, segundo `RELATORIO-TESTES.md` (ISO/IEC/IEEE
+  29119-3 "Test Completion" + secções do "Test Summary Report"); resumo de testes, checklist e revisão no capítulo 8
+  das notas — base do capítulo 8 do relatório e da defesa.

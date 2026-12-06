@@ -47,3 +47,4 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 |---|---|---|---|
 | 1 | Requisitos RF1–RF8 e RT1–RT5 → onde estão implementados | F10 | |
 | 2 | Lista de siglas e acrónimos | F10 | |
+| 3 | Testes por fase (de docs/relatorio/testes/) | F10 | |
