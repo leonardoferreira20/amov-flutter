@@ -118,3 +118,7 @@ com número seguinte, depois de confirmadas no plan mode.
   atualizado antes dos commits — HITL, e o quadro entra no commit da fase.
 - **D70** Fluxo de testes reconfirmado: o mesmo `implementador` escreve o teste e o código; sem testador separado —
   prazo e tokens; mitigado pela regra dos testes e pelo `/code-review`.
+- **D71** Esforço do plan mode à mão: ao planear, `/effort` → `high` → `s` (só nesta sessão); o `settings.json` não
+  muda — verificado que o `modelSettings` do Opus não chega à sessão `opusplan` (fica `medium` também em plan mode)
+  e a documentação não prevê esforço próprio para o plan mode; um `effortLevel` global subiria também o Sonnet
+  (emenda D54).
