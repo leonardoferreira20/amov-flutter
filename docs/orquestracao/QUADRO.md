@@ -1,0 +1,35 @@
+# Quadro do U-Fetch
+
+Cada pessoa edita só as linhas das suas fases. Estados: por começar · em curso · bloqueada · feita.
+A skill `fase` marca "em curso"; a skill `checkpoint` marca "feita".
+
+## Fases
+
+| Fase | Dono | Branch | Estado | Notas |
+|---|---|---|---|---|
+| F0 Base do projeto | Leonardo | `main` | por começar | |
+| F1 Firebase | Leonardo (+ João na consola, se preciso) | `main` | por começar | |
+| F2 Contratos (IP1) | Leonardo | `main` | por começar | no fim, cada um cria a sua trilha a partir do `main` |
+| F3 Serviço GNews | João | `trilha-a` | por começar | |
+| F4 Home, lista e pesquisa | João | `trilha-a` | por começar | |
+| F5 Detalhe | João | `trilha-a` | por começar | |
+| F6 Favoritos | Leonardo | `trilha-b` | por começar | |
+| F7 Categorias e Configurações | Leonardo | `trilha-b` | por começar | |
+| F8 Integração (IP2) | Leonardo | `main` | por começar | merge de `trilha-a` e `trilha-b`, com aprovação |
+| F9 Landscape, tablet, robustez | ambos (cada um nos seus ecrãs) | a definir no fim da F8 | por começar | |
+| F10 Entrega e relatório | Leonardo + ambos | `main` | por começar | |
+
+## Mapa de donos (pasta/ficheiro → dono)
+
+| Pasta / ficheiro | Dono | Regra |
+|---|---|---|
+| `lib/main.dart`, `pubspec.yaml`, `lib/models/`, `lib/utils/routes.dart`, `lib/utils/i18n.dart` | Leonardo (Integrador) | só ele altera; os outros pedem-lhe |
+| `lib/firebase_options.dart`, `firestore.rules`, `android/` | Leonardo | |
+| `lib/services/news_service.dart` | João (contrato criado na F2 pelo Leonardo) | |
+| `lib/screens/home_screen.dart`, `category_news_screen.dart`, `search_screen.dart`, `detail_screen.dart`, `lib/widgets/article_card.dart` | João | |
+| `lib/services/favorites_repository.dart`, `lib/services/settings_controller.dart` | Leonardo | |
+| `lib/screens/favorites_screen.dart`, `categories_screen.dart`, `settings_screen.dart` | Leonardo | |
+| `test/` | o dono do ficheiro testado | |
+| `docs/orquestracao/QUADRO.md` | cada um nas linhas das suas fases | |
+| `docs/relatorio/notas.md` | ambos, no capítulo da sua fase | |
+| `CLAUDE.md`, `.claude/` | ambos, só com acordo dos dois | o terminal pede autorização |
