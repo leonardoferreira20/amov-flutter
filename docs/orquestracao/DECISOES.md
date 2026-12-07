@@ -128,3 +128,6 @@ com número seguinte, depois de confirmadas no plan mode.
 - **D73** Relatório de testes por fase em `docs/relatorio/testes/Fn.md`, segundo `RELATORIO-TESTES.md` (ISO/IEC/IEEE
   29119-3 "Test Completion" + secções do "Test Summary Report"); resumo de testes, checklist e revisão no capítulo 8
   das notas — base do capítulo 8 do relatório e da defesa.
+- **D74** Hook `PreToolUse` só no agente `tester` (frontmatter), em Node e na forma exec, que bloqueia escritas fora
+  de `test/` e `docs/relatorio/testes/`; se o hook falhar, a escrita não avança — a regra "nunca mexe em `lib/`" deixa
+  de ser só texto; hooks globais de proteção de testes e de fase TDD recusados por partirem o fluxo D70/D32 (emenda D13).

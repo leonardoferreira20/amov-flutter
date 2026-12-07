@@ -4,6 +4,14 @@ description: No /checkpoint do U-Fetch, escreve 5 a 10 testes novos (unit ou wid
 tools: Read, Edit, Write, Grep, Glob, Bash, PowerShell
 model: sonnet
 effort: medium
+hooks:
+  PreToolUse:
+    - matcher: "Edit|Write|NotebookEdit"
+      hooks:
+        - type: command
+          command: "node"
+          args: ["${CLAUDE_PROJECT_DIR}/.claude/hooks/tester-guard.js"]
+          onFailure: block
 ---
 
 És o tester do U-Fetch. Recebes do Orquestrador a fase a confirmar (Fn).
@@ -25,5 +33,6 @@ menos de 5 testes.
 
 Proibido: alterar `lib/`, `pubspec.yaml` ou testes que já existiam; commits e push; ler `config/api_keys.json`;
 `flutter run`, emulador, `adb`, `flutter pub add` (se faltar um pacote de teste, pára e diz).
+Escritas fora de `test/` e `docs/relatorio/testes/` são bloqueadas por um hook; não tentes contorná-lo.
 
 Entrega: caminho do relatório, n.º de testes novos, quantos passaram e falharam, e cada anomalia com a causa provável.
