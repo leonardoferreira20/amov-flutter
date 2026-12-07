@@ -12,7 +12,8 @@ flutter --version
 claude --version
 Test-Path "C:\Program Files\Git\bin\bash.exe"
 ```
-- O Node é preciso para os hooks do Ponytail; o Git Bash (vem com o Git for Windows) para o hook do Superpowers.
+- O Node é preciso para os hooks do Ponytail e para o hook do agente `tester` (sem Node, o tester não consegue
+  escrever ficheiros); o Git Bash (vem com o Git for Windows) para o hook do Superpowers.
 - O `Test-Path` tem de dar `True`. Se der `False`, avisa antes de continuar.
 
 ## 2. Clonar
