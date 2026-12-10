@@ -7,7 +7,7 @@ A skill `fase` marca "em curso"; a skill `checkpoint` marca "feita".
 
 | Fase | Dono | Branch | Estado | Notas |
 |---|---|---|---|---|
-| F0 Base do projeto | Leonardo | `main` | por começar | |
+| F0 Base do projeto | Leonardo | `main` | feita | 10 testes; rodar o ecrã coberto pelo teste F0-T4 |
 | F1 Firebase | Leonardo (+ João na consola, se preciso) | `main` | por começar | |
 | F2 Contratos (IP1) | Leonardo | `main` | por começar | no fim, cada um cria a sua trilha a partir do `main` |
 | F3 Serviço GNews | João | `trilha-a` | por começar | |
