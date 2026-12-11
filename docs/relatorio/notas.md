@@ -51,6 +51,12 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   permitido, outro UID negado.
 
 ## 6. Funcionalidades
+- [F5] Detalhe (RF4): título, imagem (placeholder se faltar ou falhar), fonte e autor (a GNews não tem autor, por isso
+  o autor é a fonte), data e hora, resumo, conteúdo parcial e botão que abre o original; resumo e conteúdo vazios são
+  omitidos. O favorito na barra usa o `FavoritesController` e reflete mudanças feitas fora do ecrã. O lançador do url
+  é injetável, para os testes não dependerem do plugin `url_launcher`.
+- [F5] O botão só abre urls `http` e `https`: o url vem da API (fonte externa) e sem esta regra um `tel:` ou
+  `intent:` abriria outras apps (achado de segurança do `/code-review`).
 
 ## 7. Interface (línguas, portrait/landscape/tablet, acessibilidade)
 - [F2] Idioma: a variável `appLanguage` é a fonte única do `tr` e só o `SettingsController` a muda; um
@@ -87,6 +93,12 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   achados; o importante do overflow da grelha corrigido com testes; o do idioma (a Home e a lista só leem o idioma ao
   carregar) fica para a integração; 3 menores sem alteração (refresh troca a lista por um spinner, só se apanha
   `NewsException`, "Recentes" sem ordenar por data).
+- [F5] Testes: 7 do `implementador` + 9 do `tester` + 9 da correção do review; suite com 164, todos verdes
+  (`docs/relatorio/testes/F5.md`). Todos de widget, sem API nem plugin reais. Checklist ao vivo: por fazer, porque o
+  detalhe só fica ligado à app quando o Integrador registar `Routes.detail`, e o `launchUrl` real só se confirma num
+  Android. `/code-review medium`: 5 achados; o importante (esquema do url) corrigido com testes; 4 menores sem
+  alteração (`toggle` do favorito sem tratamento de erro, toque duplo abre duas vezes, imagem sem `semanticLabel`,
+  marcador "[N chars]" no conteúdo).
 
 ## 9. Execução e entrega
 - [Setup] Desenvolvimento com Claude Code: Diretor (plan mode), Orquestrador, subagentes `implementador` e
@@ -120,6 +132,9 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 - [F4] A "imagem da app" na Home é o ícone `Icons.newspaper`, porque não há asset (um asset pede alterar o
   `pubspec.yaml`). A Home e a lista por categoria não recarregam sozinhas ao mudar o idioma, e atualizar por puxar
   esconde a lista com um spinner.
+- [F5] O detalhe usa o favorito em memória até à F6; quando a F6 gravar no Firestore, o `toggle` precisa de tratar
+  falhas de rede. A imagem não tem descrição para leitores de ecrã (fica para a F9) e o conteúdo mostra o marcador de
+  corte da GNews tal como vem.
 
 ## 12. Conclusão
 
@@ -134,6 +149,7 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 | 5 | Home com destaques e recentes, em portrait | F4 | |
 | 6 | Lista de notícias em grelha num tablet (landscape) | F4 | |
 | 7 | Pesquisa com resultados e filtro PT/EN | F4 | |
+| 8 | Detalhe da notícia com imagem, fonte, data e botão "Abrir notícia original" | F5 | |
 
 ## Tabelas a preencher
 
