@@ -26,6 +26,13 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 ## 4. API de notícias
 - [Setup] GNews v4 escolhida em vez da NewsAPI: pt e en, 9 categorias, `id` próprio, pesquisa (D17).
 - [Setup] A GNews não devolve autor: mostra-se a fonte (`source.name`).
+- [F3] `NewsService` com `http.Client`, relógio, espera e timeout injetáveis, para os testes não chamarem a API nem
+  esperarem a sério. O limite de 1 pedido/s reserva o próximo intervalo de forma síncrona, por isso pedidos
+  simultâneos também ficam espaçados; o pedido tem timeout de 15 s.
+- [F3] A GNews não tem `country=en`: inglês usa `us` e português `pt`; a pesquisa só envia o idioma. Todos os erros
+  (sem chave, sem rede, timeout, 401/403, 429, 5xx, outros códigos e JSON inválido) viram `NewsException` com
+  mensagem PT/EN e código HTTP. Um artigo inválido é ignorado em vez de deitar abaixo a lista; só falha se todos
+  forem inválidos.
 
 ## 5. Firebase e persistência
 - [F2] Sem `id` da GNews, o id da notícia é o url codificado (`Uri.encodeComponent`), porque o '/' não é válido num
@@ -62,6 +69,12 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   laboratório de regras). `/code-review medium`: 7 achados menores; 4 corrigidos (UID no log só em debug, testes de
   plataforma só na VM, T10 menos frágil, risco do T5 registado) e 3 adiados para a F6 por decisão do utilizador.
 
+- [F3] Testes: 15 do `implementador` + 10 do `tester` + 4 da correção do review; suite com 108, todos verdes
+  (`docs/relatorio/testes/F3.md`). Checklist ao vivo: 1 pedido real à GNews devolveu 3 notícias portuguesas com título
+  e fonte. `/code-review medium`: 6 achados; os 2 importantes (um artigo inválido deitava abaixo a lista; pedido sem
+  timeout) corrigidos com testes; 4 menores sem alteração (`catch` genérico do pedido, limite por instância, ficheiros
+  gerados fora dos commits, teste do contrato da F2 removido por descrever o stub, a avisar o Leonardo).
+
 ## 9. Execução e entrega
 - [Setup] Desenvolvimento com Claude Code: Diretor (plan mode), Orquestrador, subagentes `implementador` e
   `commits`; regras em `CLAUDE.md` e permissões em `.claude/settings.json`.
@@ -75,6 +88,9 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   mudar a conta ativa. No Chrome, cada `flutter run` abre um perfil temporário e cria um utilizador anónimo novo;
   para testar a persistência da sessão usa-se o hot restart (`R`).
 
+- [F3] Nenhum ecrã usava ainda o serviço, por isso o pedido real fez-se com um teste temporário e a chave lida por
+  `--dart-define-from-file`, apagado logo a seguir; a chave nunca foi lida nem escrita.
+
 ## 11. Limitações e oportunidades de melhoria
 - [Setup] A chave da GNews fica dentro do APK (qualquer solução só no cliente fica); um proxy no servidor resolveria,
   mas sai do plano grátis.
@@ -83,6 +99,9 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   logo após o arranque, por isso o repositório de favoritos deve usar `authStateChanges()`; as regras não validam a
   forma nem o tamanho dos documentos (validar quando os campos do favorito estiverem fechados e restringir a API key
   na Google Cloud Console, já que a config está num repositório público).
+
+- [F3] O limite de 1 pedido/s vale por instância de `NewsService`: a app deve usar só a do `main.dart`. O `catch` do
+  pedido mostra "sem internet" para qualquer erro de rede que não seja timeout.
 
 ## 12. Conclusão
 
