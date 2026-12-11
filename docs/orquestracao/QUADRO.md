@@ -16,7 +16,7 @@ A skill `fase` marca "em curso"; a skill `checkpoint` marca "feita".
 | F6 Favoritos | Leonardo | `trilha-b` | por começar | |
 | F7 Categorias e Configurações | Leonardo | `trilha-b` | por começar | |
 | F8 Integração (IP2) | Leonardo | `main` | por começar | merge de `trilha-a` e `trilha-b`, com aprovação |
-| F9 Landscape, tablet, robustez | ambos (cada um nos seus ecrãs) | a definir no fim da F8 | por começar | |
+| F9 Landscape, tablet, robustez | ambos (cada um nos seus ecrãs) | a definir no fim da F8 | em curso | João: ecrãs da F4 e F5 feitos (224 testes; tamanhos, acessibilidade, robustez), na `trilha-a`; falta a checklist ao vivo e a parte do Leonardo |
 | F10 Entrega e relatório | Leonardo + ambos | `main` | por começar | |
 
 ## Mapa de donos (pasta/ficheiro → dono)

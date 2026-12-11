@@ -64,6 +64,13 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 - [F4] Layout: lista abaixo de 600 px de largura e grelha a partir daí (`SliverLayoutBuilder`). A altura das células
   da grelha acompanha o tamanho do texto do sistema, porque os 330 px fixos davam overflow com letra grande (achado do
   `/code-review`); testado a 1.0x, 1.5x e 2.0x.
+- [F9] Parte do João (ecrãs da F4 e F5): testes em 4 tamanhos (telemóvel e tablet, portrait e landscape) com letra
+  1.0x e 1.5x; só a Home em 360x800 a 1.5x falhava (título com overflow de 26 px), corrigida com `Flexible` e
+  `FittedBox`. Acessibilidade: o cartão é um só nó semântico de botão com título, fonte e data, as imagens têm
+  `semanticLabel`, o spinner diz "A carregar" e as mensagens de erro e vazio são anunciadas.
+- [F9] Robustez: qualquer exceção mostra "Ocorreu um erro inesperado." em vez de ficar a carregar; atualizar mantém a
+  lista visível e, se falhar, avisa com uma SnackBar; "Recentes" ordenado por data; o detalhe ignora o toque duplo,
+  trata falhas do favorito e tira o marcador "[N chars]" do conteúdo.
 
 ## 8. Testes
 - [F0] Testes: 9 novos do `tester` + smoke test = 10, todos verdes (`docs/relatorio/testes/F0.md`). Checklist ao
@@ -99,6 +106,12 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   Android. `/code-review medium`: 5 achados; o importante (esquema do url) corrigido com testes; 4 menores sem
   alteração (`toggle` do favorito sem tratamento de erro, toque duplo abre duas vezes, imagem sem `semanticLabel`,
   marcador "[N chars]" no conteúdo).
+- [F9] Testes (parte do João): 51 do `implementador` (32 de tamanhos, 6 de acessibilidade e 13 de robustez) + 9 do
+  `tester`; suite com 224, todos verdes (`docs/relatorio/testes/F9.md`). Checklist ao vivo (rodar o ecrã, emulador
+  tablet, modo avião): por fazer até à integração no `main.dart`. `/code-review medium`: 5 achados menores, sem
+  alteração (atualizações sobrepostas sem `_ticket` na Home e na Categoria, rótulo do cartão com fonte vazia, SnackBar da
+  Home dependente do `Scaffold` do shell, pesquisa imediata ao trocar de chip, e `dart format` a misturar
+  reformatação com as mudanças).
 
 ## 9. Execução e entrega
 - [Setup] Desenvolvimento com Claude Code: Diretor (plan mode), Orquestrador, subagentes `implementador` e
@@ -135,6 +148,9 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 - [F5] O detalhe usa o favorito em memória até à F6; quando a F6 gravar no Firestore, o `toggle` precisa de tratar
   falhas de rede. A imagem não tem descrição para leitores de ecrã (fica para a F9) e o conteúdo mostra o marcador de
   corte da GNews tal como vem.
+- [F9] A acessibilidade só foi verificada pela árvore de `Semantics` nos testes, sem TalkBack real; os tamanhos só em
+  testes de widget, sem emulador de tablet. A parte do Leonardo (ecrãs da F6 e F7) e a integração ainda não estão
+  cobertas.
 
 ## 12. Conclusão
 
