@@ -30,6 +30,14 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 ## 5. Firebase e persistência
 - [F2] Sem `id` da GNews, o id da notícia é o url codificado (`Uri.encodeComponent`), porque o '/' não é válido num
   id de documento do Firestore (`users/{uid}/favorites/{id}`).
+- [F1] Firebase ligado com `flutterfire configure` (Android e web) ao projeto `u-fetch-f1c93`, no plano Spark;
+  `firebase_options.dart`, `google-services.json` e `firebase.json` vão para o git (D37).
+- [F1] Arranque: `Firebase.initializeApp` e login anónimo sem bloquear o `runApp` (`unawaited`), com os erros só no
+  log, para a app abrir sem rede; a sessão anónima é reutilizada (mesmo UID depois de reiniciar); o UID só vai para o
+  log em debug.
+- [F1] Regras do Firestore: só `users/{uid}/favorites/{id}` e só o dono (`request.auth.uid == userId`); tudo o resto
+  negado. Publicadas na consola e testadas no laboratório de testes de regras: sem autenticação negado, dono
+  permitido, outro UID negado.
 
 ## 6. Funcionalidades
 
@@ -48,6 +56,11 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   janela larga e estreita, consola sem erros). `/code-review medium`: 7 achados; o importante (duplo toque duplicava
   o favorito) e 5 menores corrigidos com testes; o shell sem `LayoutBuilder` ficou sem alteração por decisão do
   utilizador (a `BottomNavigationBar` mantém-se, D21; a adaptação a tablet fica nos ecrãs e na F9).
+- [F1] Testes: 10 novos do `tester` (opções do Firebase, `currentPlatform`, regras, `google-services.json`, Gradle,
+  pubspec, `main.dart`); suite com 80, todos verdes (`docs/relatorio/testes/F1.md`). Checklist ao vivo no Chrome:
+  6/6 OK (arranque, UID no log, utilizador anónimo na consola, mesmo UID após hot restart, regras publicadas,
+  laboratório de regras). `/code-review medium`: 7 achados menores; 4 corrigidos (UID no log só em debug, testes de
+  plataforma só na VM, T10 menos frágil, risco do T5 registado) e 3 adiados para a F6 por decisão do utilizador.
 
 ## 9. Execução e entrega
 - [Setup] Desenvolvimento com Claude Code: Diretor (plan mode), Orquestrador, subagentes `implementador` e
@@ -58,11 +71,18 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   3.22.1; para iterar nos ecrãs usa-se o Chrome e o emulador fica para a checklist de cada fase.
 - [F2] A F1 e a F2 correram em paralelo na mesma pasta e ambas mexem no `main.dart`: a F2.7 foi feita antes de a F1
   lhe juntar o Firebase, e os commits separam os ficheiros de cada fase.
+- [F1] A conta ativa no Firebase CLI não era a dona do projeto: usou-se `flutterfire configure --account=...`, sem
+  mudar a conta ativa. No Chrome, cada `flutter run` abre um perfil temporário e cria um utilizador anónimo novo;
+  para testar a persistência da sessão usa-se o hot restart (`R`).
 
 ## 11. Limitações e oportunidades de melhoria
 - [Setup] A chave da GNews fica dentro do APK (qualquer solução só no cliente fica); um proxy no servidor resolveria,
   mas sai do plano grátis.
 - [Setup] Plano grátis da GNews: 100 pedidos por dia, 1 por segundo, notícias com 12 h de atraso.
+- [F1] A tratar na F6: se o 1.º arranque for sem rede, o login anónimo não é repetido, e o UID pode ainda ser nulo
+  logo após o arranque, por isso o repositório de favoritos deve usar `authStateChanges()`; as regras não validam a
+  forma nem o tamanho dos documentos (validar quando os campos do favorito estiverem fechados e restringir a API key
+  na Google Cloud Console, já que a config está num repositório público).
 
 ## 12. Conclusão
 
@@ -72,6 +92,8 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 |---|---|---|---|
 | 1 | Gaveta de apps do Android com o ícone "U-Fetch" | F0 | |
 | 2 | Navegação base: separadores Início e Categorias, em PT | F2 | |
+| 3 | Consola Firebase: utilizador anónimo em Authentication → Users | F1 | |
+| 4 | Laboratório de testes de regras: dono permitido e outro UID negado | F1 | |
 
 ## Tabelas a preencher
 
