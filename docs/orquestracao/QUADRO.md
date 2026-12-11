@@ -11,8 +11,8 @@ A skill `fase` marca "em curso"; a skill `checkpoint` marca "feita".
 | F1 Firebase | Leonardo (+ João na consola, se preciso) | `main` | feita | 80 testes; checklist 6/6 OK; 3 achados do review adiados para a F6 |
 | F2 Contratos (IP1) | Leonardo | `main` | feita | 70 testes; checklist 6/6 OK; no fim, cada um cria a sua trilha a partir do `main` |
 | F3 Serviço GNews | João | `trilha-a` | feita | 108 testes; pedido real à GNews OK; 2 achados importantes do review corrigidos |
-| F4 Home, lista e pesquisa | João | `trilha-a` | por começar | |
-| F5 Detalhe | João | `trilha-a` | por começar | |
+| F4 Home, lista e pesquisa | João | `trilha-a` | feita | 139 testes; checklist ao vivo por fazer (ecrãs ainda não ligados no `main.dart`); idioma na Home/categoria fica para a integração |
+| F5 Detalhe | João | `trilha-a` | em curso | |
 | F6 Favoritos | Leonardo | `trilha-b` | por começar | |
 | F7 Categorias e Configurações | Leonardo | `trilha-b` | por começar | |
 | F8 Integração (IP2) | Leonardo | `main` | por começar | merge de `trilha-a` e `trilha-b`, com aprovação |

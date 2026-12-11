@@ -22,6 +22,10 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   (`ChangeNotifier`, em memória até à F6/F7, D22).
 - [F2] Navegação base com um só `Scaffold`, `BottomNavigationBar` e `IndexedStack`, para a Home não repetir o pedido
   à GNews ao trocar de separador; os serviços entram no `UFetchApp` pelo construtor, para os testes usarem falsos.
+- [F4] Os três ecrãs (Home, lista por categoria e pesquisa) recebem o `NewsService` pelo construtor e partilham o
+  `ArticleFeed` (carregamento, erro, vazio, lista e puxar para atualizar), em vez de repetirem a lógica de estados.
+  A Home faz um só pedido à GNews: os 3 primeiros são os destaques e o resto os recentes; a pesquisa só dispara ao
+  submeter e ignora respostas antigas, para respeitar o limite de 1 pedido/s.
 
 ## 4. API de notícias
 - [Setup] GNews v4 escolhida em vez da NewsAPI: pt e en, 9 categorias, `id` próprio, pesquisa (D17).
@@ -51,6 +55,9 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 ## 7. Interface (línguas, portrait/landscape/tablet, acessibilidade)
 - [F2] Idioma: a variável `appLanguage` é a fonte única do `tr` e só o `SettingsController` a muda; um
   `ListenableBuilder` à volta do `MaterialApp` traduz a app inteira quando o idioma muda.
+- [F4] Layout: lista abaixo de 600 px de largura e grelha a partir daí (`SliverLayoutBuilder`). A altura das células
+  da grelha acompanha o tamanho do texto do sistema, porque os 330 px fixos davam overflow com letra grande (achado do
+  `/code-review`); testado a 1.0x, 1.5x e 2.0x.
 
 ## 8. Testes
 - [F0] Testes: 9 novos do `tester` + smoke test = 10, todos verdes (`docs/relatorio/testes/F0.md`). Checklist ao
@@ -74,6 +81,12 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   e fonte. `/code-review medium`: 6 achados; os 2 importantes (um artigo inválido deitava abaixo a lista; pedido sem
   timeout) corrigidos com testes; 4 menores sem alteração (`catch` genérico do pedido, limite por instância, ficheiros
   gerados fora dos commits, teste do contrato da F2 removido por descrever o stub, a avisar o Leonardo).
+- [F4] Testes: 17 do `implementador` + 10 do `tester` + 4 da correção do review; suite com 139 nesta fase, todos
+  verdes (`docs/relatorio/testes/F4.md`). Todos de widget com serviço falso, sem API real. Checklist ao vivo: por
+  fazer, porque os ecrãs só ficam ligados à app na integração (`main.dart` é do Leonardo). `/code-review medium`: 5
+  achados; o importante do overflow da grelha corrigido com testes; o do idioma (a Home e a lista só leem o idioma ao
+  carregar) fica para a integração; 3 menores sem alteração (refresh troca a lista por um spinner, só se apanha
+  `NewsException`, "Recentes" sem ordenar por data).
 
 ## 9. Execução e entrega
 - [Setup] Desenvolvimento com Claude Code: Diretor (plan mode), Orquestrador, subagentes `implementador` e
@@ -90,6 +103,8 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 
 - [F3] Nenhum ecrã usava ainda o serviço, por isso o pedido real fez-se com um teste temporário e a chave lida por
   `--dart-define-from-file`, apagado logo a seguir; a chave nunca foi lida nem escrita.
+- [F4] O `main.dart` só regista a rota da Home e mostra placeholders, por isso os ecrãs da F4 só se veem na app depois
+  de o Integrador os ligar; até lá a verificação é só por testes de widget.
 
 ## 11. Limitações e oportunidades de melhoria
 - [Setup] A chave da GNews fica dentro do APK (qualquer solução só no cliente fica); um proxy no servidor resolveria,
@@ -102,6 +117,9 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 
 - [F3] O limite de 1 pedido/s vale por instância de `NewsService`: a app deve usar só a do `main.dart`. O `catch` do
   pedido mostra "sem internet" para qualquer erro de rede que não seja timeout.
+- [F4] A "imagem da app" na Home é o ícone `Icons.newspaper`, porque não há asset (um asset pede alterar o
+  `pubspec.yaml`). A Home e a lista por categoria não recarregam sozinhas ao mudar o idioma, e atualizar por puxar
+  esconde a lista com um spinner.
 
 ## 12. Conclusão
 
@@ -113,6 +131,9 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 | 2 | Navegação base: separadores Início e Categorias, em PT | F2 | |
 | 3 | Consola Firebase: utilizador anónimo em Authentication → Users | F1 | |
 | 4 | Laboratório de testes de regras: dono permitido e outro UID negado | F1 | |
+| 5 | Home com destaques e recentes, em portrait | F4 | |
+| 6 | Lista de notícias em grelha num tablet (landscape) | F4 | |
+| 7 | Pesquisa com resultados e filtro PT/EN | F4 | |
 
 ## Tabelas a preencher
 
