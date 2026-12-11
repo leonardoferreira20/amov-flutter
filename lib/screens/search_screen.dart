@@ -31,7 +31,8 @@ class _SearchScreenState extends State<SearchScreen> {
     super.dispose();
   }
 
-  Future<void> _search() async {
+  /// [refresh] (puxar para atualizar) mantém a lista visível; uma pesquisa nova limpa-a.
+  Future<void> _search({bool refresh = false}) async {
     final q = _controller.text.trim();
     if (q.isEmpty) return;
     final ticket = ++_ticket;
@@ -39,21 +40,31 @@ class _SearchScreenState extends State<SearchScreen> {
       _searched = true;
       _loading = true;
       _error = null;
+      if (!refresh) _articles = const [];
     });
+    List<Article>? list;
+    String? error;
     try {
-      final list = await widget.news.search(q, lang: _lang);
-      if (!mounted || ticket != _ticket) return;
-      setState(() {
-        _articles = list;
-        _loading = false;
-      });
+      list = await widget.news.search(q, lang: _lang);
     } on NewsException catch (e) {
-      if (!mounted || ticket != _ticket) return;
-      setState(() {
-        _error = e.message;
-        _loading = false;
-      });
+      error = e.message;
+    } catch (_) {
+      error = tr(
+        'Ocorreu um erro inesperado.',
+        'An unexpected error occurred.',
+      );
     }
+    if (!mounted || ticket != _ticket) return;
+    if (list == null && _articles.isNotEmpty) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error!)));
+      error = null;
+    }
+    setState(() {
+      if (list != null) _articles = list;
+      _error = error;
+      _loading = false;
+    });
   }
 
   @override
@@ -98,16 +109,22 @@ class _SearchScreenState extends State<SearchScreen> {
           Expanded(
             child: !_searched
                 ? StatusMessage(
-                    message: tr('Escreva uma palavra e pesquise.',
-                        'Type a word and search.'))
+                    message: tr(
+                      'Escreva uma palavra e pesquise.',
+                      'Type a word and search.',
+                    ),
+                  )
                 : ArticleFeed(
                     loading: _loading,
                     error: _error,
                     articles: _articles,
                     emptyMessage: tr('Sem resultados.', 'No results.'),
-                    onRetry: _search,
-                    onTap: (a) => Navigator.pushNamed(context, Routes.detail,
-                        arguments: a),
+                    onRetry: () => _search(refresh: true),
+                    onTap: (a) => Navigator.pushNamed(
+                      context,
+                      Routes.detail,
+                      arguments: a,
+                    ),
                   ),
           ),
         ],

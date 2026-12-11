@@ -9,8 +9,11 @@ import '../widgets/article_card.dart';
 
 /// Notícias de uma categoria, com atualizar (puxar ou botão).
 class CategoryNewsScreen extends StatefulWidget {
-  const CategoryNewsScreen(
-      {super.key, required this.news, required this.category});
+  const CategoryNewsScreen({
+    super.key,
+    required this.news,
+    required this.category,
+  });
 
   final NewsService news;
   final NewsCategory category;
@@ -35,21 +38,30 @@ class _CategoryNewsScreenState extends State<CategoryNewsScreen> {
       _loading = true;
       _error = null;
     });
+    List<Article>? list;
+    String? error;
     try {
-      final list =
-          await widget.news.forCategory(widget.category, lang: appLanguage);
-      if (!mounted) return;
-      setState(() {
-        _articles = list;
-        _loading = false;
-      });
+      list = await widget.news.forCategory(widget.category, lang: appLanguage);
     } on NewsException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.message;
-        _loading = false;
-      });
+      error = e.message;
+    } catch (_) {
+      error = tr(
+        'Ocorreu um erro inesperado.',
+        'An unexpected error occurred.',
+      );
     }
+    if (!mounted) return;
+    // Falha com lista já visível: mantém-na e avisa; senão mostra o erro.
+    if (list == null && _articles.isNotEmpty) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error!)));
+      error = null;
+    }
+    setState(() {
+      if (list != null) _articles = list;
+      _error = error;
+      _loading = false;
+    });
   }
 
   @override
@@ -69,11 +81,12 @@ class _CategoryNewsScreenState extends State<CategoryNewsScreen> {
         loading: _loading,
         error: _error,
         articles: _articles,
-        emptyMessage: tr('Sem notícias nesta categoria.',
-            'No news in this category.'),
+        emptyMessage: tr(
+          'Sem notícias nesta categoria.',
+          'No news in this category.',
+        ),
         onRetry: _load,
-        onTap: (a) =>
-            Navigator.pushNamed(context, Routes.detail, arguments: a),
+        onTap: (a) => Navigator.pushNamed(context, Routes.detail, arguments: a),
       ),
     );
   }

@@ -32,27 +32,37 @@ class _HomeScreenState extends State<HomeScreen> {
       _loading = true;
       _error = null;
     });
+    List<Article>? list;
+    String? error;
     try {
-      final list =
-          await widget.news.topHeadlines(lang: appLanguage, max: 10);
-      if (!mounted) return;
-      setState(() {
-        _articles = list;
-        _loading = false;
-      });
+      list = await widget.news.topHeadlines(lang: appLanguage, max: 10);
     } on NewsException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.message;
-        _loading = false;
-      });
+      error = e.message;
+    } catch (_) {
+      error = tr(
+        'Ocorreu um erro inesperado.',
+        'An unexpected error occurred.',
+      );
     }
+    if (!mounted) return;
+    // Falha com lista já visível: mantém-na e avisa; senão mostra o erro.
+    if (list == null && _articles.isNotEmpty) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error!)));
+      error = null;
+    }
+    setState(() {
+      if (list != null) _articles = list;
+      _error = error;
+      _loading = false;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final featured = _articles.take(3).toList();
-    final recent = _articles.skip(3).toList();
+    final recent = _articles.skip(3).toList()
+      ..sort((a, b) => b.publishedAt.compareTo(a.publishedAt));
     return ArticleFeed(
       loading: _loading,
       error: _error,
@@ -66,11 +76,21 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                Icon(Icons.newspaper,
-                    size: 48, color: Theme.of(context).colorScheme.primary),
+                Icon(
+                  Icons.newspaper,
+                  size: 48,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 const SizedBox(width: 12),
-                Text('U-Fetch',
-                    style: Theme.of(context).textTheme.headlineMedium),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'U-Fetch',
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

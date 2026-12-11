@@ -26,47 +26,56 @@ class ArticleCard extends StatelessWidget {
       child: const Icon(Icons.image_not_supported_outlined),
     );
     final image = article.image;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: const EdgeInsets.all(8),
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AspectRatio(
-              aspectRatio: 16 / 9,
-              child: image == null
-                  ? placeholder
-                  : Image.network(
-                      image,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => placeholder,
-                    ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    article.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${article.sourceName} · ${formatArticleDate(article.publishedAt)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
+    final date = formatArticleDate(article.publishedAt);
+    // Um só nó semântico: botão com título, fonte e data.
+    return Semantics(
+      button: true,
+      excludeSemantics: true,
+      label: '${article.title}. ${article.sourceName}, $date',
+      onTap: onTap,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        margin: const EdgeInsets.all(8),
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AspectRatio(
+                aspectRatio: 16 / 9,
+                child: image == null
+                    ? placeholder
+                    : Image.network(
+                        image,
+                        fit: BoxFit.cover,
+                        semanticLabel: article.title,
+                        errorBuilder: (_, _, _) => placeholder,
+                      ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      article.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${article.sourceName} · $date',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -94,7 +103,8 @@ class ArticleSliver extends StatelessWidget {
           final scaler = MediaQuery.textScalerOf(context);
           double line(TextStyle? s) =>
               scaler.scale((s?.fontSize ?? 14) * (s?.height ?? 1.5));
-          final textHeight = 2 * line(styles.titleMedium) +
+          final textHeight =
+              2 * line(styles.titleMedium) +
               line(styles.bodySmall) +
               4 + // espaço entre título e fonte
               24 + // padding do texto
@@ -105,13 +115,17 @@ class ArticleSliver extends StatelessWidget {
               maxCrossAxisExtent: 400,
               mainAxisExtent: (cellWidth - 16) * 9 / 16 + textHeight,
             ),
-            delegate: SliverChildBuilderDelegate(card,
-                childCount: articles.length),
+            delegate: SliverChildBuilderDelegate(
+              card,
+              childCount: articles.length,
+            ),
           );
         }
         return SliverList(
-          delegate:
-              SliverChildBuilderDelegate(card, childCount: articles.length),
+          delegate: SliverChildBuilderDelegate(
+            card,
+            childCount: articles.length,
+          ),
         );
       },
     );
@@ -133,7 +147,10 @@ class StatusMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(message, textAlign: TextAlign.center),
+            Semantics(
+              liveRegion: true,
+              child: Text(message, textAlign: TextAlign.center),
+            ),
             if (onRetry != null) ...[
               const SizedBox(height: 12),
               FilledButton(
@@ -176,7 +193,14 @@ class ArticleFeed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (loading) return const Center(child: CircularProgressIndicator());
+    // Só o 1.º carregamento (sem lista) troca o ecrã por um spinner.
+    if (loading && articles.isEmpty) {
+      return Center(
+        child: CircularProgressIndicator(
+          semanticsLabel: tr('A carregar', 'Loading'),
+        ),
+      );
+    }
     if (error != null) {
       return StatusMessage(message: error!, onRetry: onRetry);
     }
@@ -196,8 +220,10 @@ class ArticleFeed extends StatelessWidget {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                    child: Text(title,
-                        style: Theme.of(context).textTheme.titleLarge),
+                    child: Text(
+                      title,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                   ),
                 ),
               ArticleSliver(articles: list, onTap: onTap),
