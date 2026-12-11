@@ -1,12 +1,41 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
+import 'package:firebase_core/firebase_core.dart' show Firebase;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 
+import 'firebase_options.dart';
 import 'services/favorites_repository.dart';
 import 'services/news_service.dart';
 import 'services/settings_controller.dart';
 import 'utils/i18n.dart';
 import 'utils/routes.dart';
 
-void main() => runApp(const UFetchApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    // Não bloqueia o arranque: a app abre mesmo sem rede.
+    unawaited(_entrarAnonimo());
+  } catch (e) {
+    debugPrint('U-Fetch: falha ao inicializar o Firebase: $e');
+  }
+  runApp(const UFetchApp());
+}
+
+/// Garante um utilizador anónimo (reutiliza a sessão guardada pelo Firebase).
+Future<void> _entrarAnonimo() async {
+  try {
+    final auth = FirebaseAuth.instance;
+    final user = auth.currentUser ?? (await auth.signInAnonymously()).user;
+    if (kDebugMode) {
+      debugPrint('U-Fetch: utilizador anónimo ${user?.uid}');
+    }
+  } catch (e) {
+    debugPrint('U-Fetch: não foi possível entrar como anónimo: $e');
+  }
+}
 
 class UFetchApp extends StatefulWidget {
   const UFetchApp({super.key, this.news, this.favorites, this.settings});
