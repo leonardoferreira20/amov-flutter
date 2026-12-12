@@ -20,7 +20,8 @@ class NewsException implements Exception {
   String toString() => message;
 }
 
-/// Acesso à GNews v4 (parâmetro apikey). Contrato da F2: a F3 implementa
+/// Acesso à GNews v4 (parâmetro apikey; a chave vem de --dart-define-from-file,
+/// D80). Contrato da F2: a F3 implementa
 /// topHeadlines e search. Nos testes/ecrãs usa-se um serviço falso:
 /// `class FakeNews extends NewsService { @override ... }`.
 class NewsService {
@@ -33,7 +34,7 @@ class NewsService {
     this.timeout = const Duration(seconds: 15),
   }) : client = client ?? http.Client(),
        _ownsClient = client == null,
-       apiKey = apiKey ?? '6c2de357bba805f749f945f6264c1160',
+       apiKey = apiKey ?? const String.fromEnvironment('GNEWS_API_KEY'),
        _now = now ?? DateTime.now,
        _delay = delay ?? Future<void>.delayed;
 

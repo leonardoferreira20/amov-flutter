@@ -307,3 +307,6 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 
 ### Correção GNews no Chrome (12/12/2026)
 O bloqueio CORS referido na F9 foi identificado no preflight OPTIONS causado por X-Api-Key. D79 substitui o header pelo parâmetro apikey e, por pedido do utilizador, fixa a chave no serviço, mantendo a injeção para testes. Os comandos dart-define deixam de ser necessários para a GNews. Validado: flutter analyze sem problemas; 403 testes passaram; notícias carregadas no Chrome em localhost. Uma imagem externa não carregou, com placeholder apresentado.
+
+### Chave da GNews fora do código (D80, 12/12/2026)
+A D79 pôs a chave em `lib/services/news_service.dart`, mas o enunciado diz que a chave não deve estar no código-fonte público, e o repositório é público. A D80 volta a ler a chave com `--dart-define-from-file` e mantém o `apikey` no URL; a chave publicada fica no histórico e tem de ser trocada em gnews.io. Validado: flutter analyze sem problemas; 403 testes passaram.

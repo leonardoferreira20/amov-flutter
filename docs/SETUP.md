@@ -69,3 +69,6 @@ Firebase CLI e FlutterFire CLI (`firebase login`, `dart pub global activate flut
 
 ## Atualização de 12/12/2026 (D79)
 A chave GNews está agora diretamente em lib/services/news_service.dart, por decisão do utilizador. A secção 3 descreve a configuração anterior: já não é necessário passar --dart-define-from-file. Usar flutter run ou flutter build apk --release. Não divulgar a chave ao partilhar o código.
+
+## Atualização de 12/12/2026 (D80)
+A D80 anula a parte da D79 sobre a chave: a chave sai de lib/services/news_service.dart e volta a ser lida com --dart-define-from-file (secção 3 volta a valer). Mantém-se o parâmetro apikey no URL.
