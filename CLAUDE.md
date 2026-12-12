@@ -3,6 +3,7 @@
 ## 1. Projeto
 - App Flutter de notícias "U-Fetch" (Arquiteturas Móveis, ISEC 2026/27), feita pelo João e pelo Leonardo.
 - Alvo: Android (telemóveis e tablets, portrait e landscape). Web só para testes no PC (Chrome em localhost).
+  Pastas de plataforma: só `android/` e `web/`; não correr `flutter create .` (recria as outras).
 - Entrega: 13/12/2026. Enunciado: `docs/AMov.ProjetoFlutter_PT.pdf`. Responder sempre em português de Portugal.
 - Plano e estado em `docs/orquestracao/`: `FASES.md` (cartões F0–F10), `QUADRO.md` (estado e donos),
   `DECISOES.md` (decisões e porquê), `COMMITS.md` (padrão de commits). Notas do relatório: `docs/relatorio/notas.md`.
@@ -49,10 +50,11 @@
 - Textos PT/EN com `tr(pt, en)`; 1.º arranque sempre em PT (desvio consciente ao enunciado, vai no relatório);
   idioma e categorias visíveis guardados em shared_preferences.
 - Sem `dart:io` em `lib/` (a app também corre na web para testes).
-- Layout adaptável desde o início com `LayoutBuilder` / `MediaQuery.sizeOf`: portrait, landscape e tablet sem perder funções.
-- Padrões das aulas: `StatefulWidget` + `setState`; `MaterialApp(routes: {...})`;
-  `Navigator.pushNamed<T>(context, rota, arguments: ...)` + `Navigator.pop(context, valor)`;
-  `colorScheme: .fromSeed(seedColor: ...)`.
+- Rotação com `OrientationBuilder` (aula P14): portrait → `Column`/lista, landscape → `Row`/grelha; portrait,
+  landscape e tablet sem perder funções. Listas com puxar para atualizar (`RefreshIndicator`), também vazias ou com erro.
+- Padrões das aulas: `StatefulWidget` + `setState`; `MaterialApp(routes: {...})` com
+  `debugShowCheckedModeBanner: false`; `Navigator.pushNamed<T>(context, rota, arguments: ...)` +
+  `Navigator.pop(context, valor)`; `colorScheme: .fromSeed(seedColor: ...)`.
 
 ## 6. GNews e Firebase
 - GNews v4: chave no header `X-Api-Key`, lida só com `const String.fromEnvironment('GNEWS_API_KEY')`;

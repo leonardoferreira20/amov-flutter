@@ -22,10 +22,21 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   (`ChangeNotifier`, em memória até à F6/F7, D22).
 - [F2] Navegação base com um só `Scaffold`, `BottomNavigationBar` e `IndexedStack`, para a Home não repetir o pedido
   à GNews ao trocar de separador; os serviços entram no `UFetchApp` pelo construtor, para os testes usarem falsos.
+- [F4] Os três ecrãs (Home, lista por categoria e pesquisa) recebem o `NewsService` pelo construtor e partilham o
+  `ArticleFeed` (carregamento, erro, vazio, lista e puxar para atualizar), em vez de repetirem a lógica de estados.
+  A Home faz um só pedido à GNews: os 3 primeiros são os destaques e o resto os recentes; a pesquisa só dispara ao
+  submeter e ignora respostas antigas, para respeitar o limite de 1 pedido/s.
 
 ## 4. API de notícias
 - [Setup] GNews v4 escolhida em vez da NewsAPI: pt e en, 9 categorias, `id` próprio, pesquisa (D17).
 - [Setup] A GNews não devolve autor: mostra-se a fonte (`source.name`).
+- [F3] `NewsService` com `http.Client`, relógio, espera e timeout injetáveis, para os testes não chamarem a API nem
+  esperarem a sério. O limite de 1 pedido/s reserva o próximo intervalo de forma síncrona, por isso pedidos
+  simultâneos também ficam espaçados; o pedido tem timeout de 15 s.
+- [F3] A GNews não tem `country=en`: inglês usa `us` e português `pt`; a pesquisa só envia o idioma. Todos os erros
+  (sem chave, sem rede, timeout, 401/403, 429, 5xx, outros códigos e JSON inválido) viram `NewsException` com
+  mensagem PT/EN e código HTTP. Um artigo inválido é ignorado em vez de deitar abaixo a lista; só falha se todos
+  forem inválidos.
 
 ## 5. Firebase e persistência
 - [F2] Sem `id` da GNews, o id da notícia é o url codificado (`Uri.encodeComponent`), porque o '/' não é válido num
@@ -40,10 +51,31 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   permitido, outro UID negado.
 
 ## 6. Funcionalidades
+- [F5] Detalhe (RF4): título, imagem (placeholder se faltar ou falhar), fonte e autor (a GNews não tem autor, por isso
+  o autor é a fonte), data e hora, resumo, conteúdo parcial e botão que abre o original; resumo e conteúdo vazios são
+  omitidos. O favorito na barra usa o `FavoritesController` e reflete mudanças feitas fora do ecrã. O lançador do url
+  é injetável, para os testes não dependerem do plugin `url_launcher`.
+- [F5] O botão só abre urls `http` e `https`: o url vem da API (fonte externa) e sem esta regra um `tel:` ou
+  `intent:` abriria outras apps (achado de segurança do `/code-review`).
 
 ## 7. Interface (línguas, portrait/landscape/tablet, acessibilidade)
 - [F2] Idioma: a variável `appLanguage` é a fonte única do `tr` e só o `SettingsController` a muda; um
   `ListenableBuilder` à volta do `MaterialApp` traduz a app inteira quando o idioma muda.
+- [F4] Layout: lista abaixo de 600 px de largura e grelha a partir daí (`SliverLayoutBuilder`). A altura das células
+  da grelha acompanha o tamanho do texto do sistema, porque os 330 px fixos davam overflow com letra grande (achado do
+  `/code-review`); testado a 1.0x, 1.5x e 2.0x.
+- [F9] Parte do João (ecrãs da F4 e F5): testes em 4 tamanhos (telemóvel e tablet, portrait e landscape) com letra
+  1.0x e 1.5x; só a Home em 360x800 a 1.5x falhava (título com overflow de 26 px), corrigida com `Flexible` e
+  `FittedBox`. Acessibilidade: o cartão é um só nó semântico de botão com título, fonte e data, as imagens têm
+  `semanticLabel`, o spinner diz "A carregar" e as mensagens de erro e vazio são anunciadas.
+- [F9] Robustez: qualquer exceção mostra "Ocorreu um erro inesperado." em vez de ficar a carregar; atualizar mantém a
+  lista visível e, se falhar, avisa com uma SnackBar; "Recentes" ordenado por data; o detalhe ignora o toque duplo,
+  trata falhas do favorito e tira o marcador "[N chars]" do conteúdo.
+- [F9] Rotação como na aula P14 (D76): `OrientationBuilder` em vez da largura (substitui a regra dos 600/700 px da F4 e
+  F5). Landscape → grelha, `Row(imagem | texto)` no detalhe e `Row(campo e chips | resultados)` na Pesquisa; portrait
+  → lista/`Column`. O `ArticleFeed` mantém a mesma árvore nas duas orientações (o scroll não se perde ao rodar) e o
+  vazio e o erro ficam dentro do `RefreshIndicator`, por isso puxar para atualizar funciona sem notícias (D78). O
+  campo da Pesquisa tem uma `GlobalKey` para manter o foco e o teclado ao rodar (achado do `/code-review`).
 
 ## 8. Testes
 - [F0] Testes: 9 novos do `tester` + smoke test = 10, todos verdes (`docs/relatorio/testes/F0.md`). Checklist ao
@@ -62,6 +94,36 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   laboratório de regras). `/code-review medium`: 7 achados menores; 4 corrigidos (UID no log só em debug, testes de
   plataforma só na VM, T10 menos frágil, risco do T5 registado) e 3 adiados para a F6 por decisão do utilizador.
 
+- [F3] Testes: 15 do `implementador` + 10 do `tester` + 4 da correção do review; suite com 108, todos verdes
+  (`docs/relatorio/testes/F3.md`). Checklist ao vivo: 1 pedido real à GNews devolveu 3 notícias portuguesas com título
+  e fonte. `/code-review medium`: 6 achados; os 2 importantes (um artigo inválido deitava abaixo a lista; pedido sem
+  timeout) corrigidos com testes; 4 menores sem alteração (`catch` genérico do pedido, limite por instância, ficheiros
+  gerados fora dos commits, teste do contrato da F2 removido por descrever o stub, a avisar o Leonardo).
+- [F4] Testes: 17 do `implementador` + 10 do `tester` + 4 da correção do review; suite com 139 nesta fase, todos
+  verdes (`docs/relatorio/testes/F4.md`). Todos de widget com serviço falso, sem API real. Checklist ao vivo: por
+  fazer, porque os ecrãs só ficam ligados à app na integração (`main.dart` é do Leonardo). `/code-review medium`: 5
+  achados; o importante do overflow da grelha corrigido com testes; o do idioma (a Home e a lista só leem o idioma ao
+  carregar) fica para a integração; 3 menores sem alteração (refresh troca a lista por um spinner, só se apanha
+  `NewsException`, "Recentes" sem ordenar por data).
+- [F5] Testes: 7 do `implementador` + 9 do `tester` + 9 da correção do review; suite com 164, todos verdes
+  (`docs/relatorio/testes/F5.md`). Todos de widget, sem API nem plugin reais. Checklist ao vivo: por fazer, porque o
+  detalhe só fica ligado à app quando o Integrador registar `Routes.detail`, e o `launchUrl` real só se confirma num
+  Android. `/code-review medium`: 5 achados; o importante (esquema do url) corrigido com testes; 4 menores sem
+  alteração (`toggle` do favorito sem tratamento de erro, toque duplo abre duas vezes, imagem sem `semanticLabel`,
+  marcador "[N chars]" no conteúdo).
+- [F9] Testes (parte do João): 51 do `implementador` (32 de tamanhos, 6 de acessibilidade e 13 de robustez) + 9 do
+  `tester`; suite com 224, todos verdes (`docs/relatorio/testes/F9.md`). Checklist ao vivo (rodar o ecrã, emulador
+  tablet, modo avião): por fazer até à integração no `main.dart`. `/code-review medium`: 5 achados menores, sem
+  alteração (atualizações sobrepostas sem `_ticket` na Home e na Categoria, rótulo do cartão com fonte vazia, SnackBar da
+  Home dependente do `Scaffold` do shell, pesquisa imediata ao trocar de chip, e `dart format` a misturar
+  reformatação com as mudanças).
+- [F9] Replaneamento P14 (F9.2 a F9.5): 10 testes novos do `tester` (F9b-T1 a T10) + 2 do `implementador` no detalhe e
+  na Pesquisa + 1 do foco; suite com 241, todos verdes (adenda em `docs/relatorio/testes/F9.md`). Checklist ao vivo:
+  não feita, fica para a F8 (o emulador arrancou a app, mas o `main.dart` ainda mostra só texto nos separadores).
+  `/code-review medium`: 4 achados; o importante (a Pesquisa perdia o foco ao rodar) corrigido com teste; 3 sem
+  alteração (detalhe em `Row` em janelas estreitas, grelha estreita na Pesquisa em landscape, puxar na Home a trocar a
+  árvore pelo spinner, este já existia).
+
 ## 9. Execução e entrega
 - [Setup] Desenvolvimento com Claude Code: Diretor (plan mode), Orquestrador, subagentes `implementador` e
   `commits`; regras em `CLAUDE.md` e permissões em `.claude/settings.json`.
@@ -75,6 +137,11 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   mudar a conta ativa. No Chrome, cada `flutter run` abre um perfil temporário e cria um utilizador anónimo novo;
   para testar a persistência da sessão usa-se o hot restart (`R`).
 
+- [F3] Nenhum ecrã usava ainda o serviço, por isso o pedido real fez-se com um teste temporário e a chave lida por
+  `--dart-define-from-file`, apagado logo a seguir; a chave nunca foi lida nem escrita.
+- [F4] O `main.dart` só regista a rota da Home e mostra placeholders, por isso os ecrãs da F4 só se veem na app depois
+  de o Integrador os ligar; até lá a verificação é só por testes de widget.
+
 ## 11. Limitações e oportunidades de melhoria
 - [Setup] A chave da GNews fica dentro do APK (qualquer solução só no cliente fica); um proxy no servidor resolveria,
   mas sai do plano grátis.
@@ -83,6 +150,22 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   logo após o arranque, por isso o repositório de favoritos deve usar `authStateChanges()`; as regras não validam a
   forma nem o tamanho dos documentos (validar quando os campos do favorito estiverem fechados e restringir a API key
   na Google Cloud Console, já que a config está num repositório público).
+
+- [F3] O limite de 1 pedido/s vale por instância de `NewsService`: a app deve usar só a do `main.dart`. O `catch` do
+  pedido mostra "sem internet" para qualquer erro de rede que não seja timeout.
+- [F4] A "imagem da app" na Home é o ícone `Icons.newspaper`, porque não há asset (um asset pede alterar o
+  `pubspec.yaml`). A Home e a lista por categoria não recarregam sozinhas ao mudar o idioma, e atualizar por puxar
+  esconde a lista com um spinner.
+- [F5] O detalhe usa o favorito em memória até à F6; quando a F6 gravar no Firestore, o `toggle` precisa de tratar
+  falhas de rede. A imagem não tem descrição para leitores de ecrã (fica para a F9) e o conteúdo mostra o marcador de
+  corte da GNews tal como vem.
+- [F9] A acessibilidade só foi verificada pela árvore de `Semantics` nos testes, sem TalkBack real; os tamanhos só em
+  testes de widget, sem emulador de tablet. A parte do Leonardo (ecrãs da F6 e F7) e a integração ainda não estão
+  cobertas.
+- [F9] Com `OrientationBuilder`, um tablet em portrait fica em lista de 1 coluna e o detalhe em coluna (efeito aceite);
+  em ecrã dividido, uma janela estreita em landscape usa `Row` no detalhe e a grelha pode ficar com cartões de ~215 px.
+  Ao vivo só se confirmaram o arranque no emulador Android e o separador "Início" do shell; os ecrãs ainda não estão
+  ligados ao `main.dart`.
 
 ## 12. Conclusão
 
@@ -94,6 +177,12 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 | 2 | Navegação base: separadores Início e Categorias, em PT | F2 | |
 | 3 | Consola Firebase: utilizador anónimo em Authentication → Users | F1 | |
 | 4 | Laboratório de testes de regras: dono permitido e outro UID negado | F1 | |
+| 5 | Home com destaques e recentes, em portrait | F4 | |
+| 6 | Lista de notícias em grelha num tablet (landscape) | F4 | |
+| 7 | Pesquisa com resultados e filtro PT/EN | F4 | |
+| 8 | Detalhe da notícia com imagem, fonte, data e botão "Abrir notícia original" | F5 | |
+| 9 | Detalhe em landscape com a imagem ao lado do texto | F9 | |
+| 10 | Pesquisa em landscape com o campo ao lado dos resultados | F9 | |
 
 ## Tabelas a preencher
 

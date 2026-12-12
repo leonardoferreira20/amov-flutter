@@ -87,14 +87,6 @@ void main() {
     expect(spy.calls[1]['max'], 5);
   });
 
-  test('topHeadlines e search base lançam UnimplementedError', () {
-    final service = NewsService(apiKey: 'k');
-    expect(() => service.topHeadlines(lang: AppLanguage.pt),
-        throwsA(isA<UnimplementedError>()));
-    expect(() => service.search('x', lang: AppLanguage.pt),
-        throwsA(isA<UnimplementedError>()));
-  });
-
   test('NewsException guarda mensagem e statusCode', () {
     const e = NewsException('x', statusCode: 429);
     expect(e.message, 'x');
