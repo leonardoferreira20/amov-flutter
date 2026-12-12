@@ -17,7 +17,7 @@ A skill `fase` marca "em curso"; a skill `checkpoint` marca "feita".
 | F7 Categorias e Configurações | Leonardo | `trilha-b` | feita | 157 testes; checklist no Chrome 7/7 OK (reabrir a sério → Android na F8); review: 3 corrigidos, 2 para a F8 (rota provisória, `OrientationBuilder`) |
 | F8 Integração (IP2) | Leonardo | `main` | feita | 338 testes; merges A e B; ecrãs e rotas ligados; checklist no emulador Android 9/9 OK (inclui reabrir e 1.º arranque sem rede); review: 1 corrigido, 2 limitações |
 | F9 Landscape, tablet, robustez | ambos (cada um nos seus ecrãs) | João: `trilha-a` (já no `main`); Leonardo: `main` | feita | João: F9.1–F9.5 (241 testes; `OrientationBuilder` no feed, detalhe e Pesquisa; puxar no vazio e no erro). Leonardo: F9.6–F9.9 (Configurações com `OrientationBuilder`; acessibilidade em Favoritos e Categorias; tamanhos) — 403 testes. Checklist: rodar e sem rede pela da F8 (Android); na web OK nos ecrãs sem GNews (CORS bloqueia as notícias na web); detalhe, Favoritos com dados e TalkBack ao vivo por ver (cobertos por testes). Review: 1 corrigido, 2 sem mudança |
-| F10 Entrega e relatório | Leonardo + ambos | `main` | por começar | |
+| F10 Entrega e relatório | Leonardo + ambos | `main` | em curso | Tarefas F10.1–F10.6 aprovadas; rascunho do relatório todo pelo Claude; figuras capturadas pelo Leonardo; ZIP com `docs/orquestracao`, `docs/relatorio`, `.claude/` e `CLAUDE.md`, sem os PDFs das aulas nem o .docx antigo; `web/` e `flutter clean` só na cópia do ZIP |
 
 ## Mapa de donos (pasta/ficheiro → dono)
 

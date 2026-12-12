@@ -279,28 +279,28 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 
 | N.º | O quê | Fase | Feita |
 |---|---|---|---|
-| 1 | Gaveta de apps do Android com o ícone "U-Fetch" | F0 | |
-| 2 | Navegação base: separadores Início e Categorias, em PT | F2 | |
-| 3 | Consola Firebase: utilizador anónimo em Authentication → Users | F1 | |
-| 4 | Laboratório de testes de regras: dono permitido e outro UID negado | F1 | |
-| 5 | Home com destaques e recentes, em portrait | F4 | |
-| 6 | Lista de notícias em grelha num tablet (landscape) | F4 | |
-| 7 | Pesquisa com resultados e filtro PT/EN | F4 | |
-| 8 | Detalhe da notícia com imagem, fonte, data e botão "Abrir notícia original" | F5 | |
-| 9 | Detalhe em landscape com a imagem ao lado do texto | F9 | |
-| 10 | Pesquisa em landscape com o campo ao lado dos resultados | F9 | |
-| 11 | Favoritos com um favorito: lista (portrait) e grelha (landscape) | F6 | |
-| 12 | Consola Firestore: `users/{uid}/favorites/{id}` com `savedAt` | F6 | |
-| 13 | Categorias: lista (portrait), grelha (landscape) e painel "Mostrar/ocultar" | F7 | |
-| 14 | Configurações em PT e em EN (barra e títulos traduzidos) | F7 | |
-| 15 | Percurso no Android: Home → detalhe com o coração → separador Favoritos | F8 | |
-| 16 | Home e barra em inglês depois de mudar o idioma nas Configurações | F8 | |
-| 17 | Configurações em landscape: Idioma e Sobre lado a lado (tablet ou telemóvel) | F9 | |
+| 1 | Gaveta de apps do Android com o ícone "U-Fetch" | F0 | sim |
+| 2 | Navegação base: separadores Início e Categorias, em PT | F2 | sim |
+| 3 | Consola Firebase: utilizador anónimo em Authentication → Users | F1 | sim |
+| 4 | Laboratório de testes de regras: dono permitido e outro UID negado | F1 | sim |
+| 5 | Home com destaques e recentes, em portrait | F4 | sim |
+| 6 | Lista de notícias em grelha num tablet (landscape) | F4 | sim |
+| 7 | Pesquisa com resultados e filtro PT/EN | F4 | sim |
+| 8 | Detalhe da notícia com imagem, fonte, data e botão "Abrir notícia original" | F5 | sim |
+| 9 | Detalhe em landscape com a imagem ao lado do texto | F9 | sim |
+| 10 | Pesquisa em landscape com o campo ao lado dos resultados | F9 | sim |
+| 11 | Favoritos com um favorito: lista (portrait) e grelha (landscape) | F6 | sim |
+| 12 | Consola Firestore: `users/{uid}/favorites/{id}` com `savedAt` | F6 | sim |
+| 13 | Categorias: lista (portrait), grelha (landscape) e painel "Mostrar/ocultar" | F7 | sim |
+| 14 | Configurações em PT e em EN (barra e títulos traduzidos) | F7 | sim |
+| 15 | Percurso no Android: Home → detalhe com o coração → separador Favoritos | F8 | sim |
+| 16 | Home e barra em inglês depois de mudar o idioma nas Configurações | F8 | sim |
+| 17 | Configurações em landscape: Idioma e Sobre lado a lado (tablet ou telemóvel) | F9 | sim |
 
 ## Tabelas a preencher
 
 | N.º | O quê | Fase | Feita |
 |---|---|---|---|
-| 1 | Requisitos RF1–RF8 e RT1–RT5 → onde estão implementados | F10 | |
-| 2 | Lista de siglas e acrónimos | F10 | |
-| 3 | Testes por fase (de docs/relatorio/testes/) | F10 | |
+| 1 | Requisitos RF1–RF8 e RT1–RT5 → onde estão implementados | F10 | sim (`tabelas.md`) |
+| 2 | Lista de siglas e acrónimos | F10 | sim (`tabelas.md`) |
+| 3 | Testes por fase (de docs/relatorio/testes/) | F10 | sim (`tabelas.md`) |
