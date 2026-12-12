@@ -150,7 +150,7 @@ void main() {
     expect(news.calls, 2);
   });
 
-  testWidgets('F4-T7 Limite 599/600 px: lista abaixo, grelha a partir de 600',
+  testWidgets('F4-T7 Limite 599/600 px: portrait = lista, landscape = grelha',
       (t) async {
     final news = fixed([art(1), art(2)]);
     size(t, 599, 900);
@@ -159,7 +159,11 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(SliverList), findsWidgets);
     expect(find.byType(SliverGrid), findsNothing);
-    t.view.physicalSize = const Size(600, 900);
+    t.view.physicalSize = const Size(600, 900); // ainda portrait
+    await t.pumpAndSettle();
+    expect(find.byType(SliverList), findsWidgets);
+    expect(find.byType(SliverGrid), findsNothing);
+    t.view.physicalSize = const Size(900, 599); // landscape
     await t.pumpAndSettle();
     expect(find.byType(SliverGrid), findsWidgets);
     expect(find.byType(SliverList), findsNothing);

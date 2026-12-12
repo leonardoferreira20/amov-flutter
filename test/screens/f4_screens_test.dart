@@ -115,7 +115,7 @@ void main() {
       expect((detailArgs as Article).id, '1');
     });
 
-    testWidgets('largura larga usa grelha, estreita usa lista', (t) async {
+    testWidgets('landscape usa grelha, portrait usa lista', (t) async {
       final news = FakeNews(articles: [for (var i = 1; i <= 4; i++) art(i)]);
       t.view.devicePixelRatio = 1;
       t.view.physicalSize = const Size(1200, 800);

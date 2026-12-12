@@ -19,7 +19,8 @@ List<Article> arts() => [
         ),
     ];
 
-Future<void> pump(WidgetTester t, double width, double scale) async {
+Future<void> pump(WidgetTester t, double width, double scale,
+    {bool grid = false}) async {
   t.view.physicalSize = Size(width, 1600);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -30,7 +31,7 @@ Future<void> pump(WidgetTester t, double width, double scale) async {
     ),
     home: Scaffold(
       body: CustomScrollView(
-        slivers: [ArticleSliver(articles: arts(), onTap: (_) {})],
+        slivers: [ArticleSliver(articles: arts(), onTap: (_) {}, grid: grid)],
       ),
     ),
   ));
@@ -39,13 +40,13 @@ Future<void> pump(WidgetTester t, double width, double scale) async {
 void main() {
   for (final scale in [1.0, 1.5, 2.0]) {
     testWidgets('grelha a 1200 px sem overflow com letra ${scale}x', (t) async {
-      await pump(t, 1200, scale);
+      await pump(t, 1200, scale, grid: true);
       expect(t.takeException(), isNull);
       expect(find.byType(ArticleCard), findsNWidgets(4));
     });
   }
 
-  testWidgets('lista (< 600 px) continua em lista', (t) async {
+  testWidgets('lista por omissão', (t) async {
     await pump(t, 500, 1.0);
     expect(t.takeException(), isNull);
     expect(find.byType(SliverList), findsOneWidget);
