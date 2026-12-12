@@ -6,9 +6,14 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 
 import 'firebase_options.dart';
+import 'models/article.dart';
 import 'models/news_category.dart';
 import 'screens/categories_screen.dart';
+import 'screens/category_news_screen.dart';
+import 'screens/detail_screen.dart';
 import 'screens/favorites_screen.dart';
+import 'screens/home_screen.dart';
+import 'screens/search_screen.dart';
 import 'screens/settings_screen.dart';
 import 'services/favorites_repository.dart';
 import 'services/news_service.dart';
@@ -104,6 +109,7 @@ class _UFetchAppState extends State<UFetchApp> {
       listenable: settings,
       builder: (context, _) => MaterialApp(
         title: 'U-Fetch',
+        debugShowCheckedModeBanner: false,
         theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
         initialRoute: Routes.home,
         routes: {
@@ -112,31 +118,37 @@ class _UFetchAppState extends State<UFetchApp> {
             favorites: favorites,
             settings: settings,
           ),
-          Routes.categoryNews: (_) => const _CategoryPlaceholder(),
+          Routes.categoryNews: (_) => _RouteArg<NewsCategory>(
+            builder: (c) => CategoryNewsScreen(news: news, category: c),
+          ),
+          Routes.search: (_) => SearchScreen(news: news),
+          Routes.detail: (_) => _RouteArg<Article>(
+            builder: (a) => DetailScreen(article: a, favorites: favorites),
+          ),
         },
       ),
     );
   }
 }
 
-// Provisório: na F8 passa a ser o CategoryNewsScreen do João (trilha-a).
-class _CategoryPlaceholder extends StatelessWidget {
-  const _CategoryPlaceholder();
+/// Lê o argumento da rota e verifica o tipo; se faltar ou for de outro tipo,
+/// mostra uma mensagem simples em vez de lançar exceção.
+class _RouteArg<T extends Object> extends StatelessWidget {
+  const _RouteArg({required this.builder});
+
+  final Widget Function(T arg) builder;
 
   @override
   Widget build(BuildContext context) {
-    final category =
-        ModalRoute.of(context)!.settings.arguments as NewsCategory;
+    final arg = ModalRoute.of(context)?.settings.arguments;
+    if (arg is T) return builder(arg);
     return Scaffold(
-      appBar: AppBar(title: Text(category.name)),
+      appBar: AppBar(),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            tr(
-              'As notícias desta categoria aparecem aqui depois da integração.',
-              'News for this category will appear here after integration.',
-            ),
+            tr('Conteúdo indisponível.', 'Content unavailable.'),
             textAlign: TextAlign.center,
           ),
         ),
@@ -172,11 +184,25 @@ class _MainShellState extends State<_MainShell> {
       tr('Configurações', 'Settings'),
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(_index == 0 ? 'U-Fetch' : labels[_index])),
+      appBar: AppBar(
+        title: Text(_index == 0 ? 'U-Fetch' : labels[_index]),
+        actions: [
+          if (_index == 0)
+            IconButton(
+              icon: const Icon(Icons.search),
+              tooltip: tr('Pesquisar', 'Search'),
+              onPressed: () => Navigator.pushNamed(context, Routes.search),
+            ),
+        ],
+      ),
       body: IndexedStack(
         index: _index,
         children: [
-          Center(child: Text(labels[0])),
+          // Chave = idioma + serviço: a Home é recriada e volta a pedir as notícias.
+          KeyedSubtree(
+            key: ValueKey((appLanguage, widget.news)),
+            child: HomeScreen(news: widget.news),
+          ),
           CategoriesScreen(settings: widget.settings),
           FavoritesScreen(favorites: widget.favorites),
           SettingsScreen(settings: widget.settings),

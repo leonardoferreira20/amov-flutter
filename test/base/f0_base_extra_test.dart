@@ -22,6 +22,7 @@ void main() {
   testWidgets('ecrã vazio: título na AppBar, sem FAB, lista nem loading',
       (tester) async {
     await tester.pumpWidget(const UFetchApp());
+    await tester.pumpAndSettle(); // F8: a Home real carrega antes de verificar
     expect(
       find.descendant(of: find.byType(AppBar), matching: find.text('U-Fetch')),
       findsOneWidget,
