@@ -6,7 +6,10 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 
 import 'firebase_options.dart';
+import 'models/news_category.dart';
+import 'screens/categories_screen.dart';
 import 'screens/favorites_screen.dart';
+import 'screens/settings_screen.dart';
 import 'services/favorites_repository.dart';
 import 'services/news_service.dart';
 import 'services/settings_controller.dart';
@@ -15,6 +18,10 @@ import 'utils/routes.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Fora do try do Firebase e em paralelo com ele; o load() apanha os erros
+  // e cai em PT.
+  final settings = SettingsController(storage: SharedPrefsSettingsStorage());
+  final loading = settings.load();
   FavoritesController? favorites;
   try {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -26,7 +33,8 @@ Future<void> main() async {
   } catch (e) {
     debugPrint('U-Fetch: falha ao inicializar o Firebase: $e');
   }
-  runApp(UFetchApp(favorites: favorites));
+  await loading;
+  runApp(UFetchApp(favorites: favorites, settings: settings));
 }
 
 Future<User>? _login; // pedido de login em curso (um só de cada vez)
@@ -104,7 +112,34 @@ class _UFetchAppState extends State<UFetchApp> {
             favorites: favorites,
             settings: settings,
           ),
+          Routes.categoryNews: (_) => const _CategoryPlaceholder(),
         },
+      ),
+    );
+  }
+}
+
+// Provisório: na F8 passa a ser o CategoryNewsScreen do João (trilha-a).
+class _CategoryPlaceholder extends StatelessWidget {
+  const _CategoryPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    final category =
+        ModalRoute.of(context)!.settings.arguments as NewsCategory;
+    return Scaffold(
+      appBar: AppBar(title: Text(category.name)),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            tr(
+              'As notícias desta categoria aparecem aqui depois da integração.',
+              'News for this category will appear here after integration.',
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ),
       ),
     );
   }
@@ -142,9 +177,9 @@ class _MainShellState extends State<_MainShell> {
         index: _index,
         children: [
           Center(child: Text(labels[0])),
-          Center(child: Text(labels[1])),
+          CategoriesScreen(settings: widget.settings),
           FavoritesScreen(favorites: widget.favorites),
-          Center(child: Text(labels[3])),
+          SettingsScreen(settings: widget.settings),
         ],
       ),
       bottomNavigationBar: BottomNavigationBar(

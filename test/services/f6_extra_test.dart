@@ -68,7 +68,8 @@ void main() {
   test('main.dart usa authStateChanges e passa favorites ao UFetchApp', () {
     final main = File('lib/main.dart').readAsStringSync();
     expect(main, contains('authStateChanges()'));
-    expect(main, contains('UFetchApp(favorites: favorites)'));
+    // F7: aceita outros argumentos depois dos favoritos (ex. settings).
+    expect(main, matches(RegExp(r'UFetchApp\(\s*favorites: favorites[,)]')));
     expect(main, contains('FirestoreFavoritesRepository(uid: _uidAnonimo)'));
   });
 }
