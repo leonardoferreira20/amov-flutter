@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/article.dart';
@@ -12,7 +15,7 @@ abstract class FavoritesRepository {
   Future<void> delete(String id);
 }
 
-/// Em memória: para testes e até a F6.
+/// Em memória: para testes e para quando o Firebase não arranca.
 class MemoryFavoritesRepository implements FavoritesRepository {
   MemoryFavoritesRepository([List<Article> initial = const []]) {
     for (final article in initial) {
@@ -34,6 +37,67 @@ class MemoryFavoritesRepository implements FavoritesRepository {
   @override
   Future<void> delete(String id) async {
     _items.remove(id);
+  }
+}
+
+/// Converte documentos do Firestore em artigos, pela ordem recebida.
+/// Um documento corrompido é ignorado (só vai para o log).
+List<Article> favoritesFromDocs(Iterable<Map<String, dynamic>> docs) {
+  final result = <Article>[];
+  for (final doc in docs) {
+    try {
+      result.add(Article.fromMap(doc));
+    } on FormatException catch (e) {
+      debugPrint('Favorito ignorado (documento inválido): $e');
+    }
+  }
+  return result;
+}
+
+/// Favoritos no Cloud Firestore, em users/{uid}/favorites/{id}.
+class FirestoreFavoritesRepository implements FavoritesRepository {
+  FirestoreFavoritesRepository({
+    required this.uid,
+    this.firestore,
+  });
+
+  /// Campo usado para ordenar; as regras do Firestore validam-no.
+  static const savedAtField = 'savedAt';
+
+  /// Devolve o UID do utilizador (espera pela autenticação).
+  final Future<String> Function() uid;
+  final FirebaseFirestore? firestore;
+
+  // Preguiçoso: só toca no Firebase quando é preciso.
+  FirebaseFirestore get _db => firestore ?? FirebaseFirestore.instance;
+
+  Future<CollectionReference<Map<String, dynamic>>> _collection() async =>
+      _db.collection('users').doc(await uid()).collection('favorites');
+
+  @override
+  Future<List<Article>> load() async {
+    final col = await _collection();
+    final snapshot = await col.orderBy(savedAtField).get();
+    return favoritesFromDocs(snapshot.docs.map((d) => d.data()));
+  }
+
+  @override
+  Future<void> save(Article article) async {
+    final col = await _collection();
+    // Sem esperar pelo servidor: a cache local aplica logo e envia com rede.
+    unawaited(col
+        .doc(article.id)
+        .set({...article.toMap(), savedAtField: FieldValue.serverTimestamp()})
+        .catchError((Object e) => debugPrint('Falha ao guardar favorito: $e')));
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    final col = await _collection();
+    unawaited(col
+        .doc(id)
+        .delete()
+        .catchError((Object e) => debugPrint('Falha ao apagar favorito: $e')));
   }
 }
 
