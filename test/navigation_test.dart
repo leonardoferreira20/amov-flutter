@@ -3,30 +3,34 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:u_fetch/main.dart';
 import 'package:u_fetch/services/settings_controller.dart';
+import 'package:u_fetch/services/news_service.dart';
 import 'package:u_fetch/utils/i18n.dart';
 
 void main() {
   tearDown(() => appLanguage = AppLanguage.pt);
 
-  int navIndex(WidgetTester t) =>
-      t.widget<BottomNavigationBar>(find.byType(BottomNavigationBar)).currentIndex;
+  int navIndex(WidgetTester t) => t
+      .widget<BottomNavigationBar>(find.byType(BottomNavigationBar))
+      .currentIndex;
   int stackIndex(WidgetTester t) =>
       t.widget<IndexedStack>(find.byType(IndexedStack)).index!;
   Finder appBarText(String s) =>
       find.descendant(of: find.byType(AppBar), matching: find.text(s));
 
   testWidgets('arranca no Início com 4 itens', (tester) async {
-    await tester.pumpWidget(const UFetchApp());
+    await tester.pumpWidget(UFetchApp(news: NewsService(apiKey: '')));
     expect(appBarText('U-Fetch'), findsOneWidget);
     expect(
-      tester.widget<BottomNavigationBar>(find.byType(BottomNavigationBar)).items,
+      tester
+          .widget<BottomNavigationBar>(find.byType(BottomNavigationBar))
+          .items,
       hasLength(4),
     );
     expect(navIndex(tester), 0);
   });
 
   testWidgets('os 4 separadores navegam', (tester) async {
-    await tester.pumpWidget(const UFetchApp());
+    await tester.pumpWidget(UFetchApp(news: NewsService(apiKey: '')));
     final steps = {
       Icons.category: ('Categorias', 1),
       Icons.favorite: ('Favoritos', 2),
@@ -48,7 +52,12 @@ void main() {
 
   testWidgets('rótulos mudam com o idioma', (tester) async {
     final settings = SettingsController();
-    await tester.pumpWidget(UFetchApp(settings: settings));
+    await tester.pumpWidget(
+      UFetchApp(
+        news: NewsService(apiKey: ''),
+        settings: settings,
+      ),
+    );
     expect(find.text('Início'), findsWidgets);
     await settings.setLanguage(AppLanguage.en);
     await tester.pump();
@@ -58,12 +67,23 @@ void main() {
     expect(find.text('Início'), findsNothing);
   });
 
-  testWidgets('trocar o controlador de definições mantém a tradução',
-      (tester) async {
+  testWidgets('trocar o controlador de definições mantém a tradução', (
+    tester,
+  ) async {
     final a = SettingsController();
     final b = SettingsController();
-    await tester.pumpWidget(UFetchApp(settings: a));
-    await tester.pumpWidget(UFetchApp(settings: b));
+    await tester.pumpWidget(
+      UFetchApp(
+        news: NewsService(apiKey: ''),
+        settings: a,
+      ),
+    );
+    await tester.pumpWidget(
+      UFetchApp(
+        news: NewsService(apiKey: ''),
+        settings: b,
+      ),
+    );
     await b.setLanguage(AppLanguage.en);
     await tester.pump();
     expect(find.text('Home'), findsWidgets);
@@ -80,7 +100,7 @@ void main() {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(const UFetchApp());
+      await tester.pumpWidget(UFetchApp(news: NewsService(apiKey: '')));
       for (final i in [Icons.category, Icons.favorite, Icons.settings]) {
         await tester.tap(find.byIcon(i));
         await tester.pump();

@@ -9,17 +9,22 @@ import 'package:u_fetch/services/news_service.dart';
 import 'package:u_fetch/utils/i18n.dart';
 
 http.Response _ok(List<Map<String, dynamic>> articles) => http.Response.bytes(
-      utf8.encode(jsonEncode({'totalArticles': articles.length, 'articles': articles})),
-      200,
-    );
+  utf8.encode(
+    jsonEncode({'totalArticles': articles.length, 'articles': articles}),
+  ),
+  200,
+);
 
-NewsService _svc(MockClientHandler h, {String key = 'k', List<Duration>? waits}) =>
-    NewsService(
-      client: MockClient(h),
-      apiKey: key,
-      now: () => DateTime(2026),
-      delay: (d) async => waits?.add(d),
-    );
+NewsService _svc(
+  MockClientHandler h, {
+  String key = 'k',
+  List<Duration>? waits,
+}) => NewsService(
+  client: MockClient(h),
+  apiKey: key,
+  now: () => DateTime(2026),
+  delay: (d) async => waits?.add(d),
+);
 
 class _CloseSpy extends http.BaseClient {
   bool closed = false;
@@ -76,36 +81,44 @@ void main() {
   });
 
   test('200 com articles vazio devolve lista vazia (sem erro)', () async {
-    final list = await _svc((_) async => _ok([])).topHeadlines(lang: AppLanguage.pt);
+    final list = await _svc((_) async => _ok([]))
+        .topHeadlines(lang: AppLanguage.pt);
     expect(list, isEmpty);
   });
 
   test('corpo UTF-8 sem charset no header mantém acentos', () async {
-    final list = await _svc((_) async => _ok([
-          {
-            'title': 'Ação: coração, çã é ü — 日本',
-            'url': 'https://x.pt/a',
-            'publishedAt': '2026-12-01T10:00:00Z',
-          }
-        ])).search('ação', lang: AppLanguage.pt);
+    final list = await _svc(
+      (_) async => _ok([
+        {
+          'title': 'Ação: coração, çã é ü — 日本',
+          'url': 'https://x.pt/a',
+          'publishedAt': '2026-12-01T10:00:00Z',
+        },
+      ]),
+    ).search('ação', lang: AppLanguage.pt);
     expect(list.single.title, 'Ação: coração, çã é ü — 日本');
   });
 
-  test('artigo só com campos obrigatórios: opcionais ficam vazios/null', () async {
-    final list = await _svc((_) async => _ok([
+  test(
+    'artigo só com campos obrigatórios: opcionais ficam vazios/null',
+    () async {
+      final list = await _svc(
+        (_) async => _ok([
           {
             'title': 'T',
             'url': 'https://x.pt/b',
             'publishedAt': '2026-12-01T10:00:00Z',
             'image': null,
             'source': null,
-          }
-        ])).topHeadlines(lang: AppLanguage.en);
-    final a = list.single;
-    expect(a.description, '');
-    expect(a.image, isNull);
-    expect(a.sourceName, '');
-  });
+          },
+        ]),
+      ).topHeadlines(lang: AppLanguage.en);
+      final a = list.single;
+      expect(a.description, '');
+      expect(a.image, isNull);
+      expect(a.sourceName, '');
+    },
+  );
 
   test('query com caracteres especiais chega intacta ao servidor', () async {
     const q = 'C&A #1 + 100% "açaí"?x=y/z';
@@ -115,8 +128,11 @@ void main() {
       return _ok([]);
     }).search(q, lang: AppLanguage.pt);
     expect(req.url.queryParameters['q'], q);
-    expect(req.url.queryParameters.keys, containsAll(['q', 'lang', 'max']));
-    expect(req.url.queryParameters.length, 3);
+    expect(
+      req.url.queryParameters.keys,
+      containsAll(['q', 'lang', 'max', 'apikey']),
+    );
+    expect(req.url.queryParameters.length, 4);
   });
 
   test('close(): cliente injetado não é fechado; o próprio fecha sem erro', () {
@@ -127,7 +143,10 @@ void main() {
   });
 
   test('statusCode: null em rede/JSON/sem chave; 404 e 400 -> erro inesperado com código', () async {
-    Future<NewsException> catchIt(MockClientHandler h, {String key = 'k'}) async {
+    Future<NewsException> catchIt(
+      MockClientHandler h, {
+      String key = 'k',
+    }) async {
       try {
         await _svc(h, key: key).topHeadlines(lang: AppLanguage.pt);
       } on NewsException catch (e) {
@@ -136,8 +155,14 @@ void main() {
       fail('devia lançar');
     }
 
-    expect((await catchIt((_) async => throw Exception('x'))).statusCode, isNull);
-    expect((await catchIt((_) async => http.Response('{', 200))).statusCode, isNull);
+    expect(
+      (await catchIt((_) async => throw Exception('x'))).statusCode,
+      isNull,
+    );
+    expect(
+      (await catchIt((_) async => http.Response('{', 200))).statusCode,
+      isNull,
+    );
     expect((await catchIt((_) async => _ok([]), key: '')).statusCode, isNull);
     for (final code in [400, 404]) {
       final e = await catchIt((_) async => http.Response('', code));
@@ -146,33 +171,36 @@ void main() {
     }
   });
 
-  test('mensagens PT vs EN para cada erro e sem pedido quando falta a chave', () async {
-    Future<String> msg(MockClientHandler h, {String key = 'k'}) async {
-      try {
-        await _svc(h, key: key).topHeadlines(lang: AppLanguage.pt);
-      } on NewsException catch (e) {
-        return e.toString();
+  test(
+    'mensagens PT vs EN para cada erro e sem pedido quando falta a chave',
+    () async {
+      Future<String> msg(MockClientHandler h, {String key = 'k'}) async {
+        try {
+          await _svc(h, key: key).topHeadlines(lang: AppLanguage.pt);
+        } on NewsException catch (e) {
+          return e.toString();
+        }
+        fail('devia lançar');
       }
-      fail('devia lançar');
-    }
 
-    final handlers = <String, MockClientHandler>{
-      'net': (_) async => throw http.ClientException('x'),
-      '401': (_) async => http.Response('', 401),
-      '429': (_) async => http.Response('', 429),
-      '500': (_) async => http.Response('', 500),
-      'json': (_) async => http.Response('nope', 200),
-    };
-    for (final e in handlers.entries) {
-      appLanguage = AppLanguage.pt;
-      final pt = await msg(e.value);
+      final handlers = <String, MockClientHandler>{
+        'net': (_) async => throw http.ClientException('x'),
+        '401': (_) async => http.Response('', 401),
+        '429': (_) async => http.Response('', 429),
+        '500': (_) async => http.Response('', 500),
+        'json': (_) async => http.Response('nope', 200),
+      };
+      for (final e in handlers.entries) {
+        appLanguage = AppLanguage.pt;
+        final pt = await msg(e.value);
+        appLanguage = AppLanguage.en;
+        final en = await msg(e.value);
+        expect(pt, isNot(en), reason: e.key);
+      }
       appLanguage = AppLanguage.en;
-      final en = await msg(e.value);
-      expect(pt, isNot(en), reason: e.key);
-    }
-    appLanguage = AppLanguage.en;
-    expect(await msg((_) async => _ok([]), key: ''), contains('missing'));
-    appLanguage = AppLanguage.pt;
-    expect(await msg((_) async => _ok([]), key: ''), contains('Falta'));
-  });
+      expect(await msg((_) async => _ok([]), key: ''), contains('missing'));
+      appLanguage = AppLanguage.pt;
+      expect(await msg((_) async => _ok([]), key: ''), contains('Falta'));
+    },
+  );
 }

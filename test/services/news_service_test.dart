@@ -20,15 +20,15 @@ const _body = {
       'image': 'https://x.pt/1.jpg',
       'publishedAt': '2026-12-01T10:00:00Z',
       'source': {'name': 'Fonte', 'url': 'https://x.pt'},
-    }
+    },
   ],
 };
 
 http.Response _json(Object body, [int status = 200]) => http.Response(
-      jsonEncode(body),
-      status,
-      headers: {'content-type': 'application/json; charset=utf-8'},
-    );
+  jsonEncode(body),
+  status,
+  headers: {'content-type': 'application/json; charset=utf-8'},
+);
 
 NewsService _service(
   MockClientHandler handler, {
@@ -36,14 +36,13 @@ NewsService _service(
   List<Duration>? waits,
   DateTime Function()? now,
   Duration timeout = const Duration(seconds: 15),
-}) =>
-    NewsService(
-      timeout: timeout,
-      client: MockClient(handler),
-      apiKey: key,
-      now: now ?? DateTime.now,
-      delay: (d) async => waits?.add(d),
-    );
+}) => NewsService(
+  timeout: timeout,
+  client: MockClient(handler),
+  apiKey: key,
+  now: now ?? DateTime.now,
+  delay: (d) async => waits?.add(d),
+);
 
 Future<void> _expectError(
   Future<Object?> Function(NewsService s) call,
@@ -63,14 +62,17 @@ Future<void> _expectError(
 void main() {
   setUp(() => appLanguage = AppLanguage.pt);
 
-  test('topHeadlines: sucesso, parâmetros e header', () async {
+  test('topHeadlines: sucesso e parâmetros de autenticação', () async {
     late http.Request req;
     final s = _service((r) async {
       req = r;
       return _json(_body);
     });
     final list = await s.topHeadlines(
-        category: 'sports', lang: AppLanguage.en, max: 5);
+      category: 'sports',
+      lang: AppLanguage.en,
+      max: 5,
+    );
     expect(list.single.title, 'Título');
     expect(list.single.sourceName, 'Fonte');
     expect(req.url.path, '/api/v4/top-headlines');
@@ -78,7 +80,8 @@ void main() {
     expect(req.url.queryParameters['lang'], 'en');
     expect(req.url.queryParameters['country'], 'us');
     expect(req.url.queryParameters['max'], '5');
-    expect(req.headers['X-Api-Key'], 'k');
+    expect(req.url.queryParameters['apikey'], 'k');
+    expect(req.headers.containsKey('X-Api-Key'), isFalse);
   });
 
   test('topHeadlines em PT usa country pt', () async {
@@ -102,7 +105,8 @@ void main() {
     expect(req.url.queryParameters['q'], 'política & mais');
     expect(req.url.queryParameters['lang'], 'pt');
     expect(req.url.queryParameters['max'], '3');
-    expect(req.headers['X-Api-Key'], 'k');
+    expect(req.url.queryParameters['apikey'], 'k');
+    expect(req.headers.containsKey('X-Api-Key'), isFalse);
   });
 
   test('sem chave: NewsException e nenhum pedido', () async {
@@ -111,63 +115,78 @@ void main() {
       calls++;
       return _json(_body);
     }, key: '');
-    expect(() => s.topHeadlines(lang: AppLanguage.pt),
-        throwsA(isA<NewsException>()));
+    expect(
+      () => s.topHeadlines(lang: AppLanguage.pt),
+      throwsA(isA<NewsException>()),
+    );
     expect(calls, 0);
   });
 
   test('sem internet', () async {
     await _expectError(
-        (s) => s.topHeadlines(lang: AppLanguage.pt),
-        (_) async => throw http.ClientException('sem rede'));
+      (s) => s.topHeadlines(lang: AppLanguage.pt),
+      (_) async => throw http.ClientException('sem rede'),
+    );
   });
 
   for (final code in [401, 403, 429, 500, 503]) {
     test('HTTP $code', () async {
-      await _expectError((s) => s.search('x', lang: AppLanguage.en),
-          (_) async => _json({'errors': ['x']}, code),
-          status: code);
+      await _expectError(
+        (s) => s.search('x', lang: AppLanguage.en),
+        (_) async => _json({
+          'errors': ['x'],
+        }, code),
+        status: code,
+      );
     });
   }
 
   test('JSON inválido', () async {
-    await _expectError((s) => s.topHeadlines(lang: AppLanguage.pt),
-        (_) async => http.Response('<html>', 200));
+    await _expectError(
+      (s) => s.topHeadlines(lang: AppLanguage.pt),
+      (_) async => http.Response('<html>', 200),
+    );
   });
 
   test('JSON sem articles ou com artigo incompleto', () async {
-    await _expectError((s) => s.topHeadlines(lang: AppLanguage.pt),
-        (_) async => _json({'foo': 1}));
     await _expectError(
-        (s) => s.topHeadlines(lang: AppLanguage.pt),
-        (_) async => _json({
-              'articles': [
-                {'url': 'u'}
-              ]
-            }));
+      (s) => s.topHeadlines(lang: AppLanguage.pt),
+      (_) async => _json({'foo': 1}),
+    );
+    await _expectError(
+      (s) => s.topHeadlines(lang: AppLanguage.pt),
+      (_) async => _json({
+        'articles': [
+          {'url': 'u'},
+        ],
+      }),
+    );
   });
 
   test('lista mista: ignora o artigo inválido e devolve os válidos', () async {
     final ok = (_body['articles'] as List).single as Map<String, dynamic>;
-    final list = await _service((_) async => _json({
-          'articles': [
-            ok,
-            {'url': 'u'},
-            {...ok, 'id': 'a2', 'title': 'Outro'},
-          ]
-        })).topHeadlines(lang: AppLanguage.pt);
+    final list = await _service(
+      (_) async => _json({
+        'articles': [
+          ok,
+          {'url': 'u'},
+          {...ok, 'id': 'a2', 'title': 'Outro'},
+        ],
+      }),
+    ).topHeadlines(lang: AppLanguage.pt);
     expect(list.map((a) => a.title), ['Título', 'Outro']);
   });
 
   test('todos os artigos inválidos: NewsException', () async {
     await _expectError(
-        (s) => s.topHeadlines(lang: AppLanguage.pt),
-        (_) async => _json({
-              'articles': [
-                {'url': 'u'},
-                {'title': 't'},
-              ]
-            }));
+      (s) => s.topHeadlines(lang: AppLanguage.pt),
+      (_) async => _json({
+        'articles': [
+          {'url': 'u'},
+          {'title': 't'},
+        ],
+      }),
+    );
   });
 
   test('articles vazio: lista vazia', () async {
@@ -177,8 +196,10 @@ void main() {
   });
 
   test('timeout: NewsException sem statusCode', () async {
-    final s = _service((_) => Completer<http.Response>().future,
-        timeout: const Duration(milliseconds: 20));
+    final s = _service(
+      (_) => Completer<http.Response>().future,
+      timeout: const Duration(milliseconds: 20),
+    );
     try {
       await s.topHeadlines(lang: AppLanguage.pt);
       fail('devia lançar NewsException');
@@ -202,8 +223,7 @@ void main() {
   test('limite de 1 pedido/s: segundo pedido espera', () async {
     final waits = <Duration>[];
     var t = DateTime(2026);
-    final s = _service((_) async => _json(_body),
-        waits: waits, now: () => t);
+    final s = _service((_) async => _json(_body), waits: waits, now: () => t);
     await s.topHeadlines(lang: AppLanguage.pt);
     expect(waits, isEmpty);
     t = t.add(const Duration(milliseconds: 300));
@@ -216,8 +236,11 @@ void main() {
 
   test('pedidos simultâneos são espaçados', () async {
     final waits = <Duration>[];
-    final s = _service((_) async => _json(_body),
-        waits: waits, now: () => DateTime(2026));
+    final s = _service(
+      (_) async => _json(_body),
+      waits: waits,
+      now: () => DateTime(2026),
+    );
     await Future.wait([
       s.topHeadlines(lang: AppLanguage.pt),
       s.topHeadlines(lang: AppLanguage.pt),

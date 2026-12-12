@@ -20,7 +20,7 @@ class NewsException implements Exception {
   String toString() => message;
 }
 
-/// Acesso à GNews v4 (header X-Api-Key). Contrato da F2: a F3 implementa
+/// Acesso à GNews v4 (parâmetro apikey). Contrato da F2: a F3 implementa
 /// topHeadlines e search. Nos testes/ecrãs usa-se um serviço falso:
 /// `class FakeNews extends NewsService { @override ... }`.
 class NewsService {
@@ -31,11 +31,11 @@ class NewsService {
     DateTime Function()? now,
     Future<void> Function(Duration)? delay,
     this.timeout = const Duration(seconds: 15),
-  })  : client = client ?? http.Client(),
-        _ownsClient = client == null,
-        apiKey = apiKey ?? const String.fromEnvironment('GNEWS_API_KEY'),
-        _now = now ?? DateTime.now,
-        _delay = delay ?? Future<void>.delayed;
+  }) : client = client ?? http.Client(),
+       _ownsClient = client == null,
+       apiKey = apiKey ?? '6c2de357bba805f749f945f6264c1160',
+       _now = now ?? DateTime.now,
+       _delay = delay ?? Future<void>.delayed;
 
   final http.Client client;
   final String apiKey;
@@ -62,61 +62,78 @@ class NewsService {
 
   Future<List<Article>> _get(String path, Map<String, String> params) async {
     if (apiKey.isEmpty) {
-      throw NewsException(tr(
-        'Falta a chave da GNews (GNEWS_API_KEY).',
-        'The GNews API key (GNEWS_API_KEY) is missing.',
-      ));
+      throw NewsException(
+        tr(
+          'Falta a chave da GNews (GNEWS_API_KEY).',
+          'The GNews API key (GNEWS_API_KEY) is missing.',
+        ),
+      );
     }
     await _throttle();
     final http.Response res;
     try {
       res = await client
-          .get(
-            Uri.https(_host, '/api/v4/$path', params),
-            headers: {'X-Api-Key': apiKey},
-          )
+          .get(Uri.https(_host, '/api/v4/$path', {...params, 'apikey': apiKey}))
           .timeout(timeout);
     } on TimeoutException {
-      throw NewsException(tr(
-        'O pedido demorou demasiado. Tente de novo.',
-        'The request timed out. Try again.',
-      ));
+      throw NewsException(
+        tr(
+          'O pedido demorou demasiado. Tente de novo.',
+          'The request timed out. Try again.',
+        ),
+      );
     } catch (_) {
-      throw NewsException(tr(
-        'Sem ligação à internet. Verifique a rede e tente de novo.',
-        'No internet connection. Check your network and try again.',
-      ));
+      throw NewsException(
+        tr(
+          'Sem ligação à internet. Verifique a rede e tente de novo.',
+          'No internet connection. Check your network and try again.',
+        ),
+      );
     }
     final code = res.statusCode;
     if (code == 401 || code == 403) {
       throw NewsException(
-          tr('Chave da GNews inválida ou quota diária esgotada.',
-              'GNews key invalid or daily quota exhausted.'),
-          statusCode: code);
+        tr(
+          'Chave da GNews inválida ou quota diária esgotada.',
+          'GNews key invalid or daily quota exhausted.',
+        ),
+        statusCode: code,
+      );
     }
     if (code == 429) {
       throw NewsException(
-          tr('Demasiados pedidos. Espere um momento e tente de novo.',
-              'Too many requests. Wait a moment and try again.'),
-          statusCode: code);
+        tr(
+          'Demasiados pedidos. Espere um momento e tente de novo.',
+          'Too many requests. Wait a moment and try again.',
+        ),
+        statusCode: code,
+      );
     }
     if (code >= 500) {
       throw NewsException(
-          tr('O servidor da GNews está indisponível. Tente mais tarde.',
-              'The GNews server is unavailable. Try again later.'),
-          statusCode: code);
+        tr(
+          'O servidor da GNews está indisponível. Tente mais tarde.',
+          'The GNews server is unavailable. Try again later.',
+        ),
+        statusCode: code,
+      );
     }
     if (code != 200) {
       throw NewsException(
-          tr('Erro inesperado da GNews ($code).',
-              'Unexpected GNews error ($code).'),
-          statusCode: code);
+        tr(
+          'Erro inesperado da GNews ($code).',
+          'Unexpected GNews error ($code).',
+        ),
+        statusCode: code,
+      );
     }
-    final invalid = NewsException(tr('Resposta inválida da GNews.',
-        'Invalid response from GNews.'));
+    final invalid = NewsException(
+      tr('Resposta inválida da GNews.', 'Invalid response from GNews.'),
+    );
     final List raw;
     try {
-      final json = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+      final json =
+          jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
       raw = json['articles'] as List;
     } catch (_) {
       throw invalid;
@@ -142,22 +159,20 @@ class NewsService {
     String category = 'general',
     required AppLanguage lang,
     int max = 10,
-  }) =>
-      _get('top-headlines', {
-        'category': category,
-        'lang': lang.code,
-        // GNews não tem country "en": inglês → Estados Unidos.
-        'country': lang == AppLanguage.pt ? 'pt' : 'us',
-        'max': '$max',
-      });
+  }) => _get('top-headlines', {
+    'category': category,
+    'lang': lang.code,
+    // GNews não tem country "en": inglês → Estados Unidos.
+    'country': lang == AppLanguage.pt ? 'pt' : 'us',
+    'max': '$max',
+  });
 
   /// Pesquisa por palavra.
   Future<List<Article>> search(
     String query, {
     required AppLanguage lang,
     int max = 10,
-  }) =>
-      _get('search', {'q': query, 'lang': lang.code, 'max': '$max'});
+  }) => _get('search', {'q': query, 'lang': lang.code, 'max': '$max'});
 
   /// Notícias de uma categoria local: top-headlines da categoria GNews ou
   /// pesquisa pelo termo do idioma (D20).

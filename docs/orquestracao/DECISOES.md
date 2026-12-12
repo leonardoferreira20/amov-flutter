@@ -142,3 +142,5 @@ com número seguinte, depois de confirmadas no plan mode.
   diapositivo 6; as mensagens só aparecem na consola em debug.
 - **D78** Puxar para atualizar (`RefreshIndicator`) em todas as listas de notícias, também nos estados vazio e erro;
   o botão Atualizar da Categoria fica — na web o rato não puxa.
+
+- **D79** 12/12/2026, pedido explícito do utilizador: chave GNews diretamente no valor por omissão de lib/services/news_service.dart; mantém-se a injeção para testes. Autenticação por parâmetro pikey em vez de X-Api-Key: o preflight OPTIONS não devolve cabeçalhos CORS, mas o GET simples devolve. Substitui D18 e a orientação anterior de autenticação em CLAUDE.md. A chave passa a estar no código acompanhado pelo Git; não foi feito commit.

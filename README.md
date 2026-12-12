@@ -17,14 +17,12 @@ português e inglês, portrait e landscape.
 
 ### Chave da GNews
 
-- No ZIP de entrega, `config/api_keys.json` já vem com uma chave válida (plano grátis: 100 pedidos por dia,
-  1 por segundo).
-- No repositório público esse ficheiro não existe (está no `.gitignore`): copiar `config/api_keys.example.json`
-  para `config/api_keys.json` e trocar o valor de `GNEWS_API_KEY` por uma chave grátis de https://gnews.io.
-- A chave é lida em tempo de compilação com `--dart-define-from-file`
-  (`String.fromEnvironment('GNEWS_API_KEY')`); não está no código.
-- Sem chave, a app abre na mesma e as notícias mostram "Falta a chave da GNews (GNEWS_API_KEY)."
-  (ver `lib/services/news_service.dart`).
+- A chave já vem no código, em `lib/services/news_service.dart` (D79, 12/12/2026): não é preciso configurar
+  nada nem passar argumentos ao `flutter run`. Plano grátis: 100 pedidos por dia, 1 por segundo.
+- O pedido leva a chave no parâmetro `apikey` do URL (e não no header `X-Api-Key`), para o Chrome não fazer o
+  pedido preliminar que a GNews bloqueia por CORS.
+- Os testes injetam a sua própria chave (ou uma vazia) e nunca chamam a API real; com a chave vazia as notícias
+  mostram "Falta a chave da GNews (GNEWS_API_KEY).".
 
 ### Firebase
 
@@ -39,7 +37,7 @@ Já está configurado, não há nada a fazer:
 
 ```
 flutter pub get
-flutter run --dart-define-from-file=config/api_keys.json
+flutter run
 ```
 
 Com o emulador aberto ou o telemóvel ligado.
@@ -47,13 +45,11 @@ Com o emulador aberto ou o telemóvel ligado.
 APK (opcional):
 
 ```
-flutter build apk --dart-define-from-file=config/api_keys.json
+flutter build apk
 ```
 
 O ficheiro fica em `build/app/outputs/flutter-apk/app-release.apk` (o release está assinado com a chave de debug,
 ver `android/app/build.gradle.kts`).
-
-Sem o `--dart-define-from-file`, a app compila mas as notícias mostram o erro da chave.
 
 ## Testes
 
@@ -82,17 +78,16 @@ flutter analyze
 - `lib/widgets`: widgets partilhados (cartão de notícia).
 - `test/`: testes unitários e de widget.
 - `android/`: projeto Android.
-- `config/`: chave da GNews (`api_keys.example.json` e, no ZIP, `api_keys.json`).
+- `config/`: `api_keys.example.json`, da configuração anterior à D79 (já não é usado pela app).
 - `docs/orquestracao`: plano, quadro, decisões e commits.
 - `docs/relatorio`: notas, tabelas e relatórios de testes por fase do relatório.
 
 ## Conteúdo do ZIP de entrega
 
-- Código-fonte completo, `config/api_keys.json` com a chave, ficheiros do Firebase e este README.
+- Código-fonte completo (com a chave da GNews no serviço), ficheiros do Firebase e este README.
 - Relatório técnico em PDF na raiz do ZIP: `Relatorio_AMOV2627.2024126292.2024113113.pdf`.
 - Como pede o enunciado, foram retiradas as pastas de outras plataformas: no repositório só existem `android/` e
   `web/`, e a `web/` (usada só para testes no PC) não vai no ZIP, que também foi limpo com `flutter clean`.
-- Na web as notícias não carregam (a GNews bloqueia por CORS os pedidos com o header `X-Api-Key`).
 
 ## Ligações
 
