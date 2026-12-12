@@ -13,8 +13,8 @@ A skill `fase` marca "em curso"; a skill `checkpoint` marca "feita".
 | F3 Serviço GNews | João | `trilha-a` | feita | 108 testes; pedido real à GNews OK; 2 achados importantes do review corrigidos |
 | F4 Home, lista e pesquisa | João | `trilha-a` | feita | 139 testes; checklist ao vivo por fazer (ecrãs ainda não ligados no `main.dart`); idioma na Home/categoria fica para a integração |
 | F5 Detalhe | João | `trilha-a` | feita | 164 testes; checklist ao vivo por fazer (rota `detail` por registar no `main.dart`); esquema do url só http/https |
-| F6 Favoritos | Leonardo | `trilha-b` | por começar | |
-| F7 Categorias e Configurações | Leonardo | `trilha-b` | por começar | |
+| F6 Favoritos | Leonardo | `trilha-b` | feita | 112 testes; checklist no Chrome 6 OK + 1 adiado (1.º arranque sem rede → Android na F8); 3 pendências da F1 resolvidas; review: 1 corrigido, 2 limitações, 1 para a F8 |
+| F7 Categorias e Configurações | Leonardo | `trilha-b` | feita | 157 testes; checklist no Chrome 7/7 OK (reabrir a sério → Android na F8); review: 3 corrigidos, 2 para a F8 (rota provisória, `OrientationBuilder`) |
 | F8 Integração (IP2) | Leonardo | `main` | por começar | merge de `trilha-a` e `trilha-b`, com aprovação |
 | F9 Landscape, tablet, robustez | ambos (cada um nos seus ecrãs) | a definir no fim da F8 | em curso (parte do João feita) | João: ecrãs da F4 e F5 feitos na `trilha-a` (241 testes; tamanhos, acessibilidade, robustez). Replaneado a 12/12 (aula P14): F9.1 a F9.5 feitas (só Android e web; `OrientationBuilder` no feed, detalhe e Pesquisa; puxar no vazio e no erro; foco da Pesquisa ao rodar). Falta a checklist ao vivo (na F8, quando o `main.dart` ligar os ecrãs) e a parte do Leonardo |
 | F10 Entrega e relatório | Leonardo + ambos | `main` | por começar | |
