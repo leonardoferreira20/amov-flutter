@@ -71,6 +71,11 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 - [F9] Robustez: qualquer exceção mostra "Ocorreu um erro inesperado." em vez de ficar a carregar; atualizar mantém a
   lista visível e, se falhar, avisa com uma SnackBar; "Recentes" ordenado por data; o detalhe ignora o toque duplo,
   trata falhas do favorito e tira o marcador "[N chars]" do conteúdo.
+- [F9] Rotação como na aula P14 (D76): `OrientationBuilder` em vez da largura (substitui a regra dos 600/700 px da F4 e
+  F5). Landscape → grelha, `Row(imagem | texto)` no detalhe e `Row(campo e chips | resultados)` na Pesquisa; portrait
+  → lista/`Column`. O `ArticleFeed` mantém a mesma árvore nas duas orientações (o scroll não se perde ao rodar) e o
+  vazio e o erro ficam dentro do `RefreshIndicator`, por isso puxar para atualizar funciona sem notícias (D78). O
+  campo da Pesquisa tem uma `GlobalKey` para manter o foco e o teclado ao rodar (achado do `/code-review`).
 
 ## 8. Testes
 - [F0] Testes: 9 novos do `tester` + smoke test = 10, todos verdes (`docs/relatorio/testes/F0.md`). Checklist ao
@@ -112,6 +117,12 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   alteração (atualizações sobrepostas sem `_ticket` na Home e na Categoria, rótulo do cartão com fonte vazia, SnackBar da
   Home dependente do `Scaffold` do shell, pesquisa imediata ao trocar de chip, e `dart format` a misturar
   reformatação com as mudanças).
+- [F9] Replaneamento P14 (F9.2 a F9.5): 10 testes novos do `tester` (F9b-T1 a T10) + 2 do `implementador` no detalhe e
+  na Pesquisa + 1 do foco; suite com 241, todos verdes (adenda em `docs/relatorio/testes/F9.md`). Checklist ao vivo:
+  não feita, fica para a F8 (o emulador arrancou a app, mas o `main.dart` ainda mostra só texto nos separadores).
+  `/code-review medium`: 4 achados; o importante (a Pesquisa perdia o foco ao rodar) corrigido com teste; 3 sem
+  alteração (detalhe em `Row` em janelas estreitas, grelha estreita na Pesquisa em landscape, puxar na Home a trocar a
+  árvore pelo spinner, este já existia).
 
 ## 9. Execução e entrega
 - [Setup] Desenvolvimento com Claude Code: Diretor (plan mode), Orquestrador, subagentes `implementador` e
@@ -151,6 +162,10 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 - [F9] A acessibilidade só foi verificada pela árvore de `Semantics` nos testes, sem TalkBack real; os tamanhos só em
   testes de widget, sem emulador de tablet. A parte do Leonardo (ecrãs da F6 e F7) e a integração ainda não estão
   cobertas.
+- [F9] Com `OrientationBuilder`, um tablet em portrait fica em lista de 1 coluna e o detalhe em coluna (efeito aceite);
+  em ecrã dividido, uma janela estreita em landscape usa `Row` no detalhe e a grelha pode ficar com cartões de ~215 px.
+  Ao vivo só se confirmaram o arranque no emulador Android e o separador "Início" do shell; os ecrãs ainda não estão
+  ligados ao `main.dart`.
 
 ## 12. Conclusão
 
@@ -166,6 +181,8 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 | 6 | Lista de notícias em grelha num tablet (landscape) | F4 | |
 | 7 | Pesquisa com resultados e filtro PT/EN | F4 | |
 | 8 | Detalhe da notícia com imagem, fonte, data e botão "Abrir notícia original" | F5 | |
+| 9 | Detalhe em landscape com a imagem ao lado do texto | F9 | |
+| 10 | Pesquisa em landscape com o campo ao lado dos resultados | F9 | |
 
 ## Tabelas a preencher
 

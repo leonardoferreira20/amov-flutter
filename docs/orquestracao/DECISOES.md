@@ -27,9 +27,9 @@ com número seguinte, depois de confirmadas no plan mode.
 - **D23** Manter `material_ui`; textos PT/EN sem gen-l10n — poucos textos; evita `ambiguous_import` com
   `flutter_localizations`.
 - **D24** 1.º arranque sempre em PT; depois vale a escolha guardada — simplicidade; desvio consciente ao enunciado
-  (idioma do dispositivo), explicado no relatório.
+  (idioma do dispositivo), explicado no relatório. Reconfirmada a 12/12, depois de comparar com a aula P14.
 - **D30** Todo o Android (telemóveis e tablets, portrait e landscape) com layout adaptável — requisito técnico;
-  `lib/` neutro de plataforma.
+  `lib/` neutro de plataforma (emendada por D76).
 - **D34** Web só no PC, para testes (Chrome em localhost); sem `dart:io`; `/web` apagada na entrega — testes rápidos;
   a GNews grátis só aceita CORS de localhost.
 
@@ -131,3 +131,14 @@ com número seguinte, depois de confirmadas no plan mode.
 - **D74** Hook `PreToolUse` só no agente `tester` (frontmatter), em Node e na forma exec, que bloqueia escritas fora
   de `test/` e `docs/relatorio/testes/`; se o hook falhar, a escrita não avança — a regra "nunca mexe em `lib/`" deixa
   de ser só texto; hooks globais de proteção de testes e de fase TDD recusados por partirem o fluxo D70/D32 (emenda D13).
+
+## Alinhamento com a aula P14 (projeto Metgeo, 12/12)
+- **D75** Só `android/` e `web/` no repositório; `ios/`, `linux/`, `macos/` e `windows/` apagadas na F9; `/web` fica
+  para testes e só sai no ZIP (D34) — igual ao projeto da aula; só a componente Android é avaliada.
+- **D76** Rotação com `OrientationBuilder` (P14, diapositivo 10): portrait → `Column`/lista, landscape → `Row`/grelha;
+  a largura só decide o n.º de colunas da grelha — é o que o professor ensinou (emenda D30 e a regra
+  "`LayoutBuilder` / `MediaQuery.sizeOf`").
+- **D77** Sem o banner DEBUG (`debugShowCheckedModeBanner: false` no `MaterialApp`); os `debugPrint` ficam — P14,
+  diapositivo 6; as mensagens só aparecem na consola em debug.
+- **D78** Puxar para atualizar (`RefreshIndicator`) em todas as listas de notícias, também nos estados vazio e erro;
+  o botão Atualizar da Categoria fica — na web o rato não puxa.
