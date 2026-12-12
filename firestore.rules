@@ -1,11 +1,54 @@
 // Os favoritos ficam em users/{uid}/favorites/{id} e só o dono (UID da
 // autenticação anónima) lhes acede. Tudo o resto fica negado.
+//
+// Ao criar/alterar, o documento tem de ter a forma de Article.toMap() mais
+// savedAt: só essas chaves, com tipos e tamanhos válidos, id igual ao id do
+// documento e savedAt igual à hora do servidor. Os limites são folgados (a
+// GNews devolve textos curtos); servem para impedir documentos enormes ou
+// com campos estranhos, já que o repositório do projeto é público.
+// image, sourceUrl e lang são opcionais (o toMap manda-os a null).
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // Texto obrigatório com tamanho entre min e max.
+    function isText(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    // Campo opcional: ausente, null ou texto com no máximo max caracteres.
+    function isOptText(d, k, max) {
+      return d.get(k, null) == null || isText(d.get(k, null), 0, max);
+    }
+
+    function validFavorite(d, id) {
+      return d.keys().hasOnly([
+          'id', 'title', 'description', 'content', 'url', 'image',
+          'publishedAt', 'sourceName', 'sourceUrl', 'lang', 'savedAt'
+        ])
+        && d.keys().hasAll([
+          'id', 'title', 'description', 'content', 'url',
+          'publishedAt', 'sourceName', 'savedAt'
+        ])
+        && d.id == id
+        && isText(d.title, 1, 1000)
+        && isText(d.url, 1, 2048)
+        && d.url.matches('https?://.+')
+        && isText(d.publishedAt, 1, 40)
+        && isText(d.description, 0, 5000)
+        && isText(d.content, 0, 10000)
+        && isText(d.sourceName, 0, 200)
+        && isOptText(d, 'image', 2048)
+        && isOptText(d, 'sourceUrl', 2048)
+        && isOptText(d, 'lang', 10)
+        && d.savedAt == request.time;
+    }
+
     match /users/{userId}/favorites/{favoriteId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, delete: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null && request.auth.uid == userId
+        && validFavorite(request.resource.data, favoriteId);
     }
   }
 }
