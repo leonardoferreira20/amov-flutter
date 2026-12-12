@@ -193,42 +193,58 @@ class _FavoriteCard extends StatelessWidget {
     final date = _formatDate(article.publishedAt);
     final subtitle =
         article.sourceName.isEmpty ? date : '${article.sourceName} · $date';
+    void open() =>
+        Navigator.pushNamed(context, Routes.detail, arguments: article);
+    // Rótulo como no ArticleCard: "título. fonte, data" (sem fonte: "título. data").
+    final label = article.sourceName.isEmpty
+        ? '${article.title}. $date'
+        : '${article.title}. ${article.sourceName}, $date';
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () =>
-            Navigator.pushNamed(context, Routes.detail, arguments: article),
-        child: Padding(
-          padding: const EdgeInsets.only(left: 16, top: 8, bottom: 8, right: 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      article.title,
-                      style: theme.textTheme.titleMedium,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+        onTap: open,
+        // O nó do botão cobre a área toda do InkWell; o Remover fica como filho.
+        excludeFromSemantics: true,
+        child: Semantics(
+          container: true,
+          button: true,
+          label: label,
+          onTap: open,
+          child: Padding(
+            padding:
+                const EdgeInsets.only(left: 16, top: 8, bottom: 8, right: 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: ExcludeSemantics(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          article.title,
+                          style: theme.textTheme.titleMedium,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          subtitle,
+                          style: theme.textTheme.bodySmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: theme.textTheme.bodySmall,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.delete_outline),
-                tooltip: tr('Remover dos favoritos', 'Remove from favorites'),
-                onPressed: onRemove,
-              ),
-            ],
+                IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  tooltip: tr('Remover dos favoritos', 'Remove from favorites'),
+                  onPressed: onRemove,
+                ),
+              ],
+            ),
           ),
         ),
       ),

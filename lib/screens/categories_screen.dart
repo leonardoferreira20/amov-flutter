@@ -84,24 +84,32 @@ class CategoriesScreen extends StatelessWidget {
         mainAxisExtent: 110 * scale,
       ),
       itemCount: items.length,
-      itemBuilder: (_, i) => Card(
-        clipBehavior: Clip.antiAlias, // o efeito do toque fica dentro dos cantos
-        child: InkWell(
-          onTap: () => _open(context, items[i]),
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(items[i].icon, size: 32),
-                const SizedBox(height: 8),
-                Text(
-                  items[i].name,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+      // Um só nó semântico por cartão: botão com o nome da categoria.
+      itemBuilder: (_, i) => Semantics(
+        button: true,
+        excludeSemantics: true,
+        label: items[i].name,
+        onTap: () => _open(context, items[i]),
+        child: Card(
+          clipBehavior:
+              Clip.antiAlias, // o efeito do toque fica dentro dos cantos
+          child: InkWell(
+            onTap: () => _open(context, items[i]),
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(items[i].icon, size: 32),
+                  const SizedBox(height: 8),
+                  Text(
+                    items[i].name,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -123,12 +131,15 @@ class _AllHidden extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              tr(
-                'Todas as categorias estão ocultas.',
-                'All categories are hidden.',
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                tr(
+                  'Todas as categorias estão ocultas.',
+                  'All categories are hidden.',
+                ),
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
             FilledButton(
