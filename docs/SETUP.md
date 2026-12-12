@@ -66,3 +66,6 @@ claude
 ## 7. Só para o Leonardo (F1, Firebase)
 Firebase CLI e FlutterFire CLI (`firebase login`, `dart pub global activate flutterfire_cli`,
 `flutterfire configure`) segundo firebase.google.com/docs/flutter/setup — a verificar no momento da F1.
+
+## Atualização de 12/12/2026 (D79)
+A chave GNews está agora diretamente em lib/services/news_service.dart, por decisão do utilizador. A secção 3 descreve a configuração anterior: já não é necessário passar --dart-define-from-file. Usar flutter run ou flutter build apk --release. Não divulgar a chave ao partilhar o código.

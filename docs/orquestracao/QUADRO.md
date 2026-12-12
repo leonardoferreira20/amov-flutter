@@ -33,3 +33,6 @@ A skill `fase` marca "em curso"; a skill `checkpoint` marca "feita".
 | `docs/orquestracao/QUADRO.md` | cada um nas linhas das suas fases | |
 | `docs/relatorio/notas.md` | ambos, no capítulo da sua fase | |
 | `CLAUDE.md`, `.claude/` | ambos, só com acordo dos dois | o terminal pede autorização |
+
+## Correção após F9 — 12/12/2026
+- D79: autenticação GNews por parâmetro apikey e chave no serviço a pedido do utilizador. Validado: 403 testes passaram, flutter analyze sem problemas e notícias carregadas no Chrome. Testes de navegação usam chave vazia injetada para não aceder à API real.

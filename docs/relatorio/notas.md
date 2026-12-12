@@ -304,3 +304,6 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 | 1 | Requisitos RF1–RF8 e RT1–RT5 → onde estão implementados | F10 | |
 | 2 | Lista de siglas e acrónimos | F10 | |
 | 3 | Testes por fase (de docs/relatorio/testes/) | F10 | |
+
+### Correção GNews no Chrome (12/12/2026)
+O bloqueio CORS referido na F9 foi identificado no preflight OPTIONS causado por X-Api-Key. D79 substitui o header pelo parâmetro apikey e, por pedido do utilizador, fixa a chave no serviço, mantendo a injeção para testes. Os comandos dart-define deixam de ser necessários para a GNews. Validado: flutter analyze sem problemas; 403 testes passaram; notícias carregadas no Chrome em localhost. Uma imagem externa não carregou, com placeholder apresentado.

@@ -13,3 +13,5 @@ favoritos no Firebase Firestore, português e inglês, portrait e landscape.
 - Setup do ambiente (Claude Code, plugins): `docs/SETUP.md`.
 
 As instruções finais de execução para a entrega entram neste ficheiro na F10.
+
+Configuração GNews atual (D79, 12/12/2026): chave definida diretamente em lib/services/news_service.dart; o argumento --dart-define-from-file acima deixa de ser necessário. Autenticação com apikey no URL para evitar o preflight CORS no Chrome.
