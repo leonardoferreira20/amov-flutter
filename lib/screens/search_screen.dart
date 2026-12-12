@@ -18,6 +18,7 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   final _controller = TextEditingController();
+  final _fieldKey = GlobalKey(); // o campo sobrevive à rotação (foco e teclado)
   late AppLanguage _lang = appLanguage;
   bool _searched = false;
   bool _loading = false;
@@ -67,15 +68,14 @@ class _SearchScreenState extends State<SearchScreen> {
     });
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(tr('Pesquisar', 'Search'))),
-      body: Column(
+  Widget _controls() => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: TextField(
+              key: _fieldKey,
               controller: _controller,
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => _search(),
@@ -106,28 +106,42 @@ class _SearchScreenState extends State<SearchScreen> {
               ],
             ),
           ),
-          Expanded(
-            child: !_searched
-                ? StatusMessage(
-                    message: tr(
-                      'Escreva uma palavra e pesquise.',
-                      'Type a word and search.',
-                    ),
-                  )
-                : ArticleFeed(
-                    loading: _loading,
-                    error: _error,
-                    articles: _articles,
-                    emptyMessage: tr('Sem resultados.', 'No results.'),
-                    onRetry: () => _search(refresh: true),
-                    onTap: (a) => Navigator.pushNamed(
-                      context,
-                      Routes.detail,
-                      arguments: a,
-                    ),
-                  ),
-          ),
         ],
+      );
+
+  Widget _results() => !_searched
+      ? StatusMessage(
+          message: tr(
+            'Escreva uma palavra e pesquise.',
+            'Type a word and search.',
+          ),
+        )
+      : ArticleFeed(
+          loading: _loading,
+          error: _error,
+          articles: _articles,
+          emptyMessage: tr('Sem resultados.', 'No results.'),
+          onRetry: () => _search(refresh: true),
+          onTap: (a) => Navigator.pushNamed(
+            context,
+            Routes.detail,
+            arguments: a,
+          ),
+        );
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('Pesquisar', 'Search'))),
+      body: OrientationBuilder(
+        builder: (context, orientation) => orientation == Orientation.landscape
+            ? Row(
+                children: [
+                  Expanded(child: SingleChildScrollView(child: _controls())),
+                  Expanded(flex: 2, child: _results()),
+                ],
+              )
+            : Column(children: [_controls(), Expanded(child: _results())]),
       ),
     );
   }

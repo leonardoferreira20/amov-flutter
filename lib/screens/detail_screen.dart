@@ -159,9 +159,9 @@ class _DetailScreenState extends State<DetailScreen> {
           ),
         ],
       ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final wide = constraints.maxWidth >= 700;
+      body: OrientationBuilder(
+        builder: (context, orientation) {
+          final wide = orientation == Orientation.landscape;
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Center(

@@ -82,12 +82,18 @@ class ArticleCard extends StatelessWidget {
   }
 }
 
-/// Notícias em lista (largura estreita) ou grelha (largura grande), como sliver.
+/// Notícias em lista ou, com [grid] (landscape), em grelha, como sliver.
 class ArticleSliver extends StatelessWidget {
-  const ArticleSliver({super.key, required this.articles, required this.onTap});
+  const ArticleSliver({
+    super.key,
+    required this.articles,
+    required this.onTap,
+    this.grid = false,
+  });
 
   final List<Article> articles;
   final void Function(Article) onTap;
+  final bool grid;
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +101,7 @@ class ArticleSliver extends StatelessWidget {
       builder: (context, constraints) {
         Widget card(BuildContext _, int i) =>
             ArticleCard(article: articles[i], onTap: () => onTap(articles[i]));
-        if (constraints.crossAxisExtent >= 600) {
+        if (grid) {
           // Altura da célula = imagem 16:9 + texto escalado pelo TextScaler.
           final cols = (constraints.crossAxisExtent / 400).ceil();
           final cellWidth = constraints.crossAxisExtent / cols;
@@ -201,34 +207,42 @@ class ArticleFeed extends StatelessWidget {
         ),
       );
     }
-    if (error != null) {
-      return StatusMessage(message: error!, onRetry: onRetry);
-    }
-    if (articles.isEmpty) {
-      return StatusMessage(message: emptyMessage, onRetry: onRetry);
-    }
     final secs = sections ?? [('', articles)];
-    return RefreshIndicator(
-      onRefresh: onRetry,
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          ...header,
-          for (final (title, list) in secs)
-            if (list.isNotEmpty) ...[
-              if (title.isNotEmpty)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                    child: Text(
-                      title,
-                      style: Theme.of(context).textTheme.titleLarge,
+    final message = error ?? (articles.isEmpty ? emptyMessage : null);
+    // Mesma árvore nas duas orientações (o scroll mantém-se ao rodar).
+    return OrientationBuilder(
+      builder: (context, orientation) => RefreshIndicator(
+        onRefresh: onRetry,
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            ...header,
+            if (message != null)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: StatusMessage(message: message, onRetry: onRetry),
+              )
+            else
+              for (final (title, list) in secs)
+                if (list.isNotEmpty) ...[
+                  if (title.isNotEmpty)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                        child: Text(
+                          title,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                      ),
                     ),
+                  ArticleSliver(
+                    articles: list,
+                    onTap: onTap,
+                    grid: orientation == Orientation.landscape,
                   ),
-                ),
-              ArticleSliver(articles: list, onTap: onTap),
-            ],
-        ],
+                ],
+          ],
+        ),
       ),
     );
   }
