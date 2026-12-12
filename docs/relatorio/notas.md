@@ -112,6 +112,12 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   → lista/`Column`. O `ArticleFeed` mantém a mesma árvore nas duas orientações (o scroll não se perde ao rodar) e o
   vazio e o erro ficam dentro do `RefreshIndicator`, por isso puxar para atualizar funciona sem notícias (D78). O
   campo da Pesquisa tem uma `GlobalKey` para manter o foco e o teclado ao rodar (achado do `/code-review`).
+- [F9] Parte do Leonardo (Favoritos, Categorias, Configurações): as Configurações passaram a rodar com
+  `OrientationBuilder` (D76): em portrait ficam numa lista e em landscape em `Row(Idioma | Sobre)`, com uma coluna de
+  scroll para cada secção (Favoritos e Categorias já eram lista/grelha). Acessibilidade: o cartão dos Favoritos é um só
+  nó de botão em todo o cartão ("título. fonte, data", sem ", " solto quando não há fonte), com o Remover como botão à
+  parte com tooltip; o cartão da grelha das Categorias é um só botão com o nome; "Todas as categorias estão ocultas."
+  é anunciada ao aparecer (`liveRegion`).
 
 ## 8. Testes
 - [F0] Testes: 9 novos do `tester` + smoke test = 10, todos verdes (`docs/relatorio/testes/F0.md`). Checklist ao
@@ -182,6 +188,17 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   vivo no emulador Android (Medium Phone, Android 17): 9/9 OK (arranque, detalhe e original, favoritos, pesquisa,
   categorias, English, rotação, fechar e reabrir a sério, 1.º arranque sem rede). `/code-review medium`: 3 achados
   menores; a Home passou a seguir também um `NewsService` trocado (corrigido com teste); 2 aceites como limitações.
+- [F9] Testes (parte do Leonardo): 54 do `implementador` (5 das Configurações, 4 + 5 de acessibilidade e 40 de
+  tamanhos: 4 tamanhos × letra 1.0x/1.5x × 5 casos), 10 do `tester` (F9c-T1 a T10) e 1 da correção do review, num
+  total de 65 novos; suite com 403, todos verdes (adenda em `docs/relatorio/testes/F9.md`). Checklist ao vivo na web,
+  no browser do painel do Claude a 1024x768, 768x1024, 800x360 e 360x800: OK em tudo o que não depende da GNews
+  (Configurações nas duas orientações e em English, Categorias em lista/grelha e painel, Favoritos vazio, Pesquisa
+  em landscape/portrait, erro da Home com "Tentar de novo"). Ficaram por ver ao vivo o detalhe a rodar, os Favoritos
+  com dados, o modo avião e o TalkBack, porque na web a GNews é bloqueada por CORS e não havia emulador tablet; estão
+  cobertos por testes de widget e, no telemóvel, pela checklist da F8 (que também cobriu rodar e sem rede da parte do
+  João). `/code-review medium`: 3 achados menores; o nó do cartão dos Favoritos não cobria as margens (corrigido com
+  teste); o scroll das Configurações volta ao topo ao rodar (aceite); a data do rótulo usa uma função duplicada (sem
+  mudança, o formato é igual ao do `ArticleCard`).
 
 ## 9. Execução e entrega
 - [Setup] Desenvolvimento com Claude Code: Diretor (plan mode), Orquestrador, subagentes `implementador` e
@@ -211,6 +228,10 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   utilizador decidir, não em silêncio. Apagar `ios/ linux/ macos/ windows/` no git deixou ficheiros gerados não
   seguidos nessas pastas, apagados à mão; e um `dart format` ao ficheiro inteiro misturava reformatação com a mudança,
   por isso foi reposto e aplicada só a mudança.
+- [F9] Na web, a GNews bloqueia os pedidos por CORS: o header `X-Api-Key` obriga a um pedido preliminar que a GNews
+  não aceita, ao contrário do que a D34 assumia. Por isso, a checklist da F9 na web ficou limitada aos ecrãs sem
+  notícias, e não havia emulador tablet configurado. O `dart format` ao ficheiro inteiro dos Favoritos voltou a
+  misturar reformatação com a mudança; repôs-se o ficheiro e aplicou-se só a mudança, como na F8.
 
 ## 11. Limitações e oportunidades de melhoria
 - [Setup] A chave da GNews fica dentro do APK (qualquer solução só no cliente fica); um proxy no servidor resolveria,
@@ -247,6 +268,10 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 - [F8] Mudar o idioma recria a Home: sem rede, a lista que estava visível dá lugar ao erro (em vez de ficar com um
   aviso) e perde-se o scroll; cada mudança gasta um pedido à GNews (100 por dia), mesmo a alternar várias vezes.
   A Home ainda não usa as categorias visíveis (pendência da F7).
+- [F9] Parte do Leonardo: rodar as Configurações volta o scroll ao topo, porque portrait e landscape usam árvores
+  diferentes (aceite: o ecrã é curto). Na web as notícias não carregam (CORS da GNews com o header `X-Api-Key`); só o
+  Android é avaliado (D75). A acessibilidade dos Favoritos e das Categorias só foi verificada pela árvore de
+  `Semantics` nos testes, sem TalkBack real.
 
 ## 12. Conclusão
 
@@ -270,6 +295,7 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 | 14 | Configurações em PT e em EN (barra e títulos traduzidos) | F7 | |
 | 15 | Percurso no Android: Home → detalhe com o coração → separador Favoritos | F8 | |
 | 16 | Home e barra em inglês depois de mudar o idioma nas Configurações | F8 | |
+| 17 | Configurações em landscape: Idioma e Sobre lado a lado (tablet ou telemóvel) | F9 | |
 
 ## Tabelas a preencher
 
