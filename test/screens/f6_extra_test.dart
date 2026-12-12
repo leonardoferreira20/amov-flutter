@@ -4,6 +4,7 @@ import 'package:u_fetch/models/article.dart';
 import 'package:u_fetch/screens/favorites_screen.dart';
 import 'package:u_fetch/services/favorites_repository.dart';
 import 'package:u_fetch/utils/i18n.dart';
+import 'package:u_fetch/utils/routes.dart';
 
 Article _art(String id, {String source = 'Fonte', String? title}) => Article(
       id: id,
@@ -35,6 +36,10 @@ class _FailSaveRepo extends MemoryFavoritesRepository {
 
 Widget _wrap(FavoritesController c) => MaterialApp(
       home: Scaffold(body: FavoritesScreen(favorites: c)),
+      // F8: tocar num favorito abre o detalhe.
+      routes: {
+        Routes.detail: (_) => const Scaffold(body: Text('DETALHE')),
+      },
     );
 
 void _size(WidgetTester tester, double w, double h) {
@@ -141,7 +146,8 @@ void main() {
     expect(find.text('Try again'), findsOneWidget);
   });
 
-  testWidgets('tocar no cartão não navega nem lança', (tester) async {
+  // F8: antes não navegava; agora abre o detalhe (aprovado pelo Leonardo).
+  testWidgets('tocar no cartão abre o detalhe sem lançar', (tester) async {
     _size(tester, 400, 800);
     final c = FavoritesController(
         repository: MemoryFavoritesRepository([_art('a')]));
@@ -150,7 +156,7 @@ void main() {
     await tester.tap(find.text('Título a'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('Título a'), findsOneWidget);
-    expect(find.byType(FavoritesScreen), findsOneWidget);
+    expect(find.text('DETALHE'), findsOneWidget);
+    expect(find.byType(FavoritesScreen), findsNothing);
   });
 }

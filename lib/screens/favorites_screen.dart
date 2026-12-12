@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/article.dart';
 import '../services/favorites_repository.dart';
 import '../utils/i18n.dart';
+import '../utils/routes.dart';
 
 /// Lista de favoritos (sem Scaffold: o _MainShell tem o único Scaffold).
 class FavoritesScreen extends StatefulWidget {
@@ -193,37 +194,42 @@ class _FavoriteCard extends StatelessWidget {
     final subtitle =
         article.sourceName.isEmpty ? date : '${article.sourceName} · $date';
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.only(left: 16, top: 8, bottom: 8, right: 4),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    article.title,
-                    style: theme.textTheme.titleMedium,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: theme.textTheme.bodySmall,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () =>
+            Navigator.pushNamed(context, Routes.detail, arguments: article),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 16, top: 8, bottom: 8, right: 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      article.title,
+                      style: theme.textTheme.titleMedium,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodySmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.delete_outline),
-              tooltip: tr('Remover dos favoritos', 'Remove from favorites'),
-              onPressed: onRemove,
-            ),
-          ],
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                tooltip: tr('Remover dos favoritos', 'Remove from favorites'),
+                onPressed: onRemove,
+              ),
+            ],
+          ),
         ),
       ),
     );
