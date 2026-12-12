@@ -30,6 +30,11 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   na app), como o `FavoritesRepository`; muda em memória e notifica antes de gravar, para a interface mudar logo. O
   `main()` lê as definições em paralelo com o arranque do Firebase e espera por elas antes do `runApp`, para o 1.º
   ecrã já sair no idioma guardado sem depender do Firebase.
+- [F8] Integração (IP2): `merge --no-ff` da `trilha-a` e depois da `trilha-b` no `main`; os conflitos ficaram só no
+  quadro e nas notas, porque o `main.dart` só mudou numa trilha. O `main.dart` liga a Home, a lista por categoria, a
+  pesquisa e o detalhe com uma só instância de `NewsService` (o limite de 1 pedido/s é por instância) e o
+  `FavoritesController` da app; `_RouteArg<T>` verifica o tipo do argumento das rotas e mostra "Conteúdo
+  indisponível." em vez de lançar; sem banner DEBUG (D77).
 
 ## 4. API de notícias
 - [Setup] GNews v4 escolhida em vez da NewsAPI: pt e en, 9 categorias, `id` próprio, pesquisa (D17).
@@ -84,6 +89,10 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   Configurações (RF7): Português/English com `RadioGroup` (a app inteira muda logo), nomes das línguas na própria
   língua, títulos de secção como cabeçalho para leitores de ecrã, secção "Sobre"; conteúdo centrado com largura
   máxima, para não esticar no tablet.
+- [F8] A Pesquisa abre por uma lupa na barra do separador Início. Tocar num favorito abre o detalhe (sem imagem, só
+  o texto guardado); o coração do detalhe usa o mesmo estado, venha da Home, da categoria, da pesquisa ou dos
+  Favoritos. Ao mudar o idioma, a Home é recriada e volta a pedir as notícias no idioma novo (chave `(idioma,
+  serviço)` no `main.dart`, sem mexer no ecrã do João).
 
 ## 7. Interface (línguas, portrait/landscape/tablet, acessibilidade)
 - [F2] Idioma: a variável `appLanguage` é a fonte única do `tr` e só o `SettingsController` a muda; um
@@ -166,6 +175,13 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   `/code-review medium`: 4 achados; o importante (a Pesquisa perdia o foco ao rodar) corrigido com teste; 3 sem
   alteração (detalhe em `Row` em janelas estreitas, grelha estreita na Pesquisa em landscape, puxar na Home a trocar a
   árvore pelo spinner, este já existia).
+- [F8] Testes: 7 do `implementador` (percurso integrado) + 3 dos Favoritos → detalhe + 9 do `tester` + 1 da correção
+  do review = 20 novos; suite com 338, todos verdes (`docs/relatorio/testes/F8.md`). Dois testes antigos mudaram com
+  aprovação do utilizador, porque fixavam o comportamento provisório: o F0 "ecrã vazio" ganhou um `pumpAndSettle` (a
+  Home real mostra loading no 1.º frame) e o F6 "tocar no cartão não navega" passou a "abre o detalhe". Checklist ao
+  vivo no emulador Android (Medium Phone, Android 17): 9/9 OK (arranque, detalhe e original, favoritos, pesquisa,
+  categorias, English, rotação, fechar e reabrir a sério, 1.º arranque sem rede). `/code-review medium`: 3 achados
+  menores; a Home passou a seguir também um `NewsService` trocado (corrigido com teste); 2 aceites como limitações.
 
 ## 9. Execução e entrega
 - [Setup] Desenvolvimento com Claude Code: Diretor (plan mode), Orquestrador, subagentes `implementador` e
@@ -191,6 +207,10 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   `--dart-define-from-file`, apagado logo a seguir; a chave nunca foi lida nem escrita.
 - [F4] O `main.dart` só regista a rota da Home e mostra placeholders, por isso os ecrãs da F4 só se veem na app depois
   de o Integrador os ligar; até lá a verificação é só por testes de widget.
+- [F8] Dois testes antigos descreviam ecrãs provisórios e falharam com a integração; foram alterados só depois de o
+  utilizador decidir, não em silêncio. Apagar `ios/ linux/ macos/ windows/` no git deixou ficheiros gerados não
+  seguidos nessas pastas, apagados à mão; e um `dart format` ao ficheiro inteiro misturava reformatação com a mudança,
+  por isso foi reposto e aplicada só a mudança.
 
 ## 11. Limitações e oportunidades de melhoria
 - [Setup] A chave da GNews fica dentro do APK (qualquer solução só no cliente fica); um proxy no servidor resolveria,
@@ -224,6 +244,9 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   em ecrã dividido, uma janela estreita em landscape usa `Row` no detalhe e a grelha pode ficar com cartões de ~215 px.
   Ao vivo só se confirmaram o arranque no emulador Android e o separador "Início" do shell; os ecrãs ainda não estão
   ligados ao `main.dart`.
+- [F8] Mudar o idioma recria a Home: sem rede, a lista que estava visível dá lugar ao erro (em vez de ficar com um
+  aviso) e perde-se o scroll; cada mudança gasta um pedido à GNews (100 por dia), mesmo a alternar várias vezes.
+  A Home ainda não usa as categorias visíveis (pendência da F7).
 
 ## 12. Conclusão
 
@@ -245,6 +268,8 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 | 12 | Consola Firestore: `users/{uid}/favorites/{id}` com `savedAt` | F6 | |
 | 13 | Categorias: lista (portrait), grelha (landscape) e painel "Mostrar/ocultar" | F7 | |
 | 14 | Configurações em PT e em EN (barra e títulos traduzidos) | F7 | |
+| 15 | Percurso no Android: Home → detalhe com o coração → separador Favoritos | F8 | |
+| 16 | Home e barra em inglês depois de mudar o idioma nas Configurações | F8 | |
 
 ## Tabelas a preencher
 
