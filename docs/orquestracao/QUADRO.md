@@ -13,7 +13,7 @@ A skill `fase` marca "em curso"; a skill `checkpoint` marca "feita".
 | F3 Serviço GNews | João | `trilha-a` | por começar | |
 | F4 Home, lista e pesquisa | João | `trilha-a` | por começar | |
 | F5 Detalhe | João | `trilha-a` | por começar | |
-| F6 Favoritos | Leonardo | `trilha-b` | por começar | |
+| F6 Favoritos | Leonardo | `trilha-b` | feita | 112 testes; checklist no Chrome 6 OK + 1 adiado (1.º arranque sem rede → Android na F8); 3 pendências da F1 resolvidas; review: 1 corrigido, 2 limitações, 1 para a F8 |
 | F7 Categorias e Configurações | Leonardo | `trilha-b` | por começar | |
 | F8 Integração (IP2) | Leonardo | `main` | por começar | merge de `trilha-a` e `trilha-b`, com aprovação |
 | F9 Landscape, tablet, robustez | ambos (cada um nos seus ecrãs) | a definir no fim da F8 | por começar | |

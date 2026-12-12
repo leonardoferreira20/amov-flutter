@@ -38,8 +38,21 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 - [F1] Regras do Firestore: só `users/{uid}/favorites/{id}` e só o dono (`request.auth.uid == userId`); tudo o resto
   negado. Publicadas na consola e testadas no laboratório de testes de regras: sem autenticação negado, dono
   permitido, outro UID negado.
+- [F6] Favoritos no Firestore em `users/{uid}/favorites/{id}` com o `Article.toMap()` + `savedAt` (hora do servidor),
+  para os mostrar sem a API e pela ordem em que foram guardados; documentos corrompidos são ignorados. Gravar e apagar
+  não esperam pela confirmação do servidor: o Firestore aplica logo na cache local e envia quando houver rede, para o
+  coração e a lista não ficarem presos sem ligação.
+- [F6] UID por `authStateChanges()`: o arranque e o repositório partilham um só pedido de login anónimo em curso,
+  repetido na vez seguinte se falhou (1.º arranque sem rede); na web espera-se pelo 1.º evento, porque a sessão
+  guardada só fica disponível aí.
+- [F6] Regras do Firestore passam a validar os favoritos: só as chaves do `toMap()` + `savedAt`, tipos e tamanhos
+  máximos, `id` igual ao do documento, url http(s) e `savedAt == request.time`; ler e apagar só o dono. Um teste liga
+  a lista de chaves das regras ao `toMap()`, para o modelo e as regras não divergirem.
 
 ## 6. Funcionalidades
+- [F6] Favoritos (RF5): lista em portrait e grelha em landscape (`OrientationBuilder`, D76), puxar para atualizar
+  também no vazio e no erro (D78), remover com "Anular"; com a lista carregada, um refresh falhado só avisa (SnackBar)
+  em vez de a esconder. Sem imagens (só texto guardado); abrir o detalhe a partir dos favoritos fica para a F8.
 
 ## 7. Interface (línguas, portrait/landscape/tablet, acessibilidade)
 - [F2] Idioma: a variável `appLanguage` é a fonte única do `tr` e só o `SettingsController` a muda; um
@@ -61,6 +74,13 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   6/6 OK (arranque, UID no log, utilizador anónimo na consola, mesmo UID após hot restart, regras publicadas,
   laboratório de regras). `/code-review medium`: 7 achados menores; 4 corrigidos (UID no log só em debug, testes de
   plataforma só na VM, T10 menos frágil, risco do T5 registado) e 3 adiados para a F6 por decisão do utilizador.
+- [F6] Testes: 22 do `implementador` (teste primeiro na conversão dos documentos; widget tests do ecrã; regras como
+  texto) + 10 do `tester` = 32 novos; suite com 112, todos verdes (`docs/relatorio/testes/F6.md`). Checklist ao vivo
+  no Chrome: 6 passos OK (regras publicadas, favorito criado na consola aparece, remover e "Anular" recria o documento
+  pela app com as regras novas, persiste ao recarregar, lista/grelha, remover de vez) e 1 adiado (1.º arranque sem
+  rede, só no Android, F8). `/code-review medium`: 4 achados; o erro de refresh que escondia a lista foi corrigido
+  (com o T4 do `tester` atualizado); gravação rejeitada em silêncio e Firebase em memória sem aviso aceites como
+  limitações; `OrientationBuilder` vs regra antiga do `CLAUDE.md` desta branch resolve-se no merge da F8.
 
 ## 9. Execução e entrega
 - [Setup] Desenvolvimento com Claude Code: Diretor (plan mode), Orquestrador, subagentes `implementador` e
@@ -74,6 +94,10 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 - [F1] A conta ativa no Firebase CLI não era a dona do projeto: usou-se `flutterfire configure --account=...`, sem
   mudar a conta ativa. No Chrome, cada `flutter run` abre um perfil temporário e cria um utilizador anónimo novo;
   para testar a persistência da sessão usa-se o hot restart (`R`).
+- [F6] Sem o ecrã de detalhe na `trilha-b`, o favorito de teste foi criado à mão na consola do Firestore (a 1.ª
+  tentativa ficou em `users/teste1` em vez de `users/{uid}/favorites/teste1`). Na web o 1.º arranque sem rede não se
+  consegue testar: o SDK JS do Firebase vem da rede, por isso sem ligação o `initializeApp` falha antes do código novo;
+  o teste fica para o Android na F8.
 
 ## 11. Limitações e oportunidades de melhoria
 - [Setup] A chave da GNews fica dentro do APK (qualquer solução só no cliente fica); um proxy no servidor resolveria,
@@ -83,6 +107,11 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
   logo após o arranque, por isso o repositório de favoritos deve usar `authStateChanges()`; as regras não validam a
   forma nem o tamanho dos documentos (validar quando os campos do favorito estiverem fechados e restringir a API key
   na Google Cloud Console, já que a config está num repositório público).
+- [F6] Pendências da F1 resolvidas: UID por `authStateChanges()` com login repetido; regras a validar forma e
+  tamanho; API keys verificadas (já restritas pelo Firebase a 25 APIs; sem restrição por SHA-1 de propósito, porque
+  partia a app para quem a compila com outra keystore, p. ex. o professor).
+- [F6] Uma escrita rejeitada pelo servidor (p. ex. id demasiado longo de um url enorme) só aparece no log: o favorito
+  parece guardado até a app recarregar. Se o Firebase não arrancar, os favoritos ficam só em memória, sem aviso.
 
 ## 12. Conclusão
 
@@ -94,6 +123,8 @@ este conteúdo (D65). Decisões completas: `docs/orquestracao/DECISOES.md`.
 | 2 | Navegação base: separadores Início e Categorias, em PT | F2 | |
 | 3 | Consola Firebase: utilizador anónimo em Authentication → Users | F1 | |
 | 4 | Laboratório de testes de regras: dono permitido e outro UID negado | F1 | |
+| 5 | Favoritos com um favorito: lista (portrait) e grelha (landscape) | F6 | |
+| 6 | Consola Firestore: `users/{uid}/favorites/{id}` com `savedAt` | F6 | |
 
 ## Tabelas a preencher
 
