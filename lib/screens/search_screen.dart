@@ -69,45 +69,45 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _controls() => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: TextField(
-              key: _fieldKey,
-              controller: _controller,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _search(),
-              decoration: InputDecoration(
-                hintText: tr('Palavra a pesquisar', 'Search word'),
-                suffixIcon: IconButton(
-                  tooltip: tr('Pesquisar', 'Search'),
-                  icon: const Icon(Icons.search),
-                  onPressed: _search,
-                ),
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        child: TextField(
+          key: _fieldKey,
+          controller: _controller,
+          textInputAction: TextInputAction.search,
+          onSubmitted: (_) => _search(),
+          decoration: InputDecoration(
+            hintText: tr('Palavra a pesquisar', 'Search word'),
+            suffixIcon: IconButton(
+              tooltip: tr('Pesquisar', 'Search'),
+              icon: const Icon(Icons.search),
+              onPressed: _search,
+            ),
+          ),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Wrap(
+          spacing: 8,
+          children: [
+            for (final l in AppLanguage.values)
+              ChoiceChip(
+                label: Text(l.code.toUpperCase()),
+                selected: _lang == l,
+                onSelected: (_) {
+                  setState(() => _lang = l);
+                  if (_searched) _search();
+                },
               ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Wrap(
-              spacing: 8,
-              children: [
-                for (final l in AppLanguage.values)
-                  ChoiceChip(
-                    label: Text(l.code.toUpperCase()),
-                    selected: _lang == l,
-                    onSelected: (_) {
-                      setState(() => _lang = l);
-                      if (_searched) _search();
-                    },
-                  ),
-              ],
-            ),
-          ),
-        ],
-      );
+          ],
+        ),
+      ),
+    ],
+  );
 
   Widget _results() => !_searched
       ? StatusMessage(
@@ -122,26 +122,33 @@ class _SearchScreenState extends State<SearchScreen> {
           articles: _articles,
           emptyMessage: tr('Sem resultados.', 'No results.'),
           onRetry: () => _search(refresh: true),
-          onTap: (a) => Navigator.pushNamed(
-            context,
-            Routes.detail,
-            arguments: a,
-          ),
+          onTap: (a) =>
+              Navigator.pushNamed(context, Routes.detail, arguments: a),
         );
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(tr('Pesquisar', 'Search'))),
-      body: OrientationBuilder(
-        builder: (context, orientation) => orientation == Orientation.landscape
-            ? Row(
-                children: [
-                  Expanded(child: SingleChildScrollView(child: _controls())),
-                  Expanded(flex: 2, child: _results()),
-                ],
-              )
-            : Column(children: [_controls(), Expanded(child: _results())]),
+      // Sem tapar os botões do Android (barra do sistema por baixo).
+      body: SafeArea(
+        top: false,
+        child: OrientationBuilder(
+          builder: (context, orientation) =>
+              orientation == Orientation.landscape
+              ? Row(
+                  children: [
+                    Expanded(child: SingleChildScrollView(child: _controls())),
+                    Expanded(flex: 2, child: _results()),
+                  ],
+                )
+              : Column(
+                  children: [
+                    _controls(),
+                    Expanded(child: _results()),
+                  ],
+                ),
+        ),
       ),
     );
   }

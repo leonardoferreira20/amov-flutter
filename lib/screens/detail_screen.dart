@@ -159,35 +159,40 @@ class _DetailScreenState extends State<DetailScreen> {
           ),
         ],
       ),
-      body: OrientationBuilder(
-        builder: (context, orientation) {
-          final wide = orientation == Orientation.landscape;
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1000),
-                child: wide
-                    ? Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: imageWidget),
-                          const SizedBox(width: 24),
-                          Expanded(child: text),
-                        ],
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          imageWidget,
-                          const SizedBox(height: 16),
-                          text,
-                        ],
-                      ),
+      // Sem tapar os botões do Android (barra do sistema por baixo).
+      body: SafeArea(
+        top: false,
+        child: OrientationBuilder(
+          builder: (context, orientation) {
+            final wide = orientation == Orientation.landscape;
+            return SingleChildScrollView(
+              // Espaço extra em baixo: o botão sobe bem acima dos botões do Android.
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1000),
+                  child: wide
+                      ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: imageWidget),
+                            const SizedBox(width: 24),
+                            Expanded(child: text),
+                          ],
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            imageWidget,
+                            const SizedBox(height: 16),
+                            text,
+                          ],
+                        ),
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

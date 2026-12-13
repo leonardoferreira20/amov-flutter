@@ -77,16 +77,21 @@ class _CategoryNewsScreenState extends State<CategoryNewsScreen> {
           ),
         ],
       ),
-      body: ArticleFeed(
-        loading: _loading,
-        error: _error,
-        articles: _articles,
-        emptyMessage: tr(
-          'Sem notícias nesta categoria.',
-          'No news in this category.',
+      // Sem tapar os botões do Android (barra do sistema por baixo).
+      body: SafeArea(
+        top: false,
+        child: ArticleFeed(
+          loading: _loading,
+          error: _error,
+          articles: _articles,
+          emptyMessage: tr(
+            'Sem notícias nesta categoria.',
+            'No news in this category.',
+          ),
+          onRetry: _load,
+          onTap: (a) =>
+              Navigator.pushNamed(context, Routes.detail, arguments: a),
         ),
-        onRetry: _load,
-        onTap: (a) => Navigator.pushNamed(context, Routes.detail, arguments: a),
       ),
     );
   }

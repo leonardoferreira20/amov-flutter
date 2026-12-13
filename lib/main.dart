@@ -21,6 +21,9 @@ import 'services/settings_controller.dart';
 import 'utils/i18n.dart';
 import 'utils/routes.dart';
 
+/// Azul-escuro do ícone, usado na AppBar e na barra de baixo.
+const navy = Color(0xFF0B2E6F);
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Fora do try do Firebase e em paralelo com ele; o load() apanha os erros
@@ -29,7 +32,9 @@ Future<void> main() async {
   final loading = settings.load();
   FavoritesController? favorites;
   try {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
     favorites = FavoritesController(
       repository: FirestoreFavoritesRepository(uid: _uidAnonimo),
     );
@@ -110,14 +115,24 @@ class _UFetchAppState extends State<UFetchApp> {
       builder: (context, _) => MaterialApp(
         title: 'U-Fetch',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+        // Azul do ícone (antes deepPurple).
+        theme: ThemeData(
+          colorScheme: .fromSeed(seedColor: const Color(0xFF1565C0)),
+          // Barras em azul-escuro com destaque ciano, como o ícone.
+          appBarTheme: const AppBarTheme(
+            backgroundColor: navy,
+            foregroundColor: Colors.white,
+          ),
+          bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+            backgroundColor: navy,
+            selectedItemColor: Color(0xFF4FC3F7),
+            unselectedItemColor: Colors.white70,
+          ),
+        ),
         initialRoute: Routes.home,
         routes: {
-          Routes.home: (_) => _MainShell(
-            news: news,
-            favorites: favorites,
-            settings: settings,
-          ),
+          Routes.home: (_) =>
+              _MainShell(news: news, favorites: favorites, settings: settings),
           Routes.categoryNews: (_) => _RouteArg<NewsCategory>(
             builder: (c) => CategoryNewsScreen(news: news, category: c),
           ),
@@ -208,25 +223,33 @@ class _MainShellState extends State<_MainShell> {
           SettingsScreen(settings: widget.settings),
         ],
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        currentIndex: _index,
-        onTap: (i) => setState(() => _index = i),
-        items: [
-          BottomNavigationBarItem(icon: const Icon(Icons.home), label: labels[0]),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.category),
-            label: labels[1],
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.favorite),
-            label: labels[2],
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.settings),
-            label: labels[3],
-          ),
-        ],
+      // Espaço por baixo para a barra não ficar colada aos botões do Android.
+      bottomNavigationBar: Container(
+        color: navy, // o espaço fica da cor da barra
+        padding: const EdgeInsets.only(bottom: 12),
+        child: BottomNavigationBar(
+          type: BottomNavigationBarType.fixed,
+          currentIndex: _index,
+          onTap: (i) => setState(() => _index = i),
+          items: [
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.home),
+              label: labels[0],
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.category),
+              label: labels[1],
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.favorite),
+              label: labels[2],
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.settings),
+              label: labels[3],
+            ),
+          ],
+        ),
       ),
     );
   }
