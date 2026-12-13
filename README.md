@@ -17,6 +17,16 @@ português e inglês, portrait e landscape.
 
 ### Chave da GNews
 
+Chave a usar: `6c2de357bba805f749f945f6264c1160`
+
+Se `config/api_keys.json` não existir, criá-lo com este conteúdo:
+
+```json
+{
+  "GNEWS_API_KEY": "6c2de357bba805f749f945f6264c1160"
+}
+```
+
 - No ZIP de entrega, `config/api_keys.json` já vem com uma chave válida (plano grátis: 100 pedidos por dia,
   1 por segundo).
 - No repositório público esse ficheiro não existe (está no `.gitignore`): copiar `config/api_keys.example.json`
